@@ -95,14 +95,14 @@ async function run(browser) {
   assert.ok((await page.locator('#editor').inputValue()).endsWith('![[菜单.png]]'));
   await page.click('[data-view=gzh]');
   await page.evaluate(async()=>{
-    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n```\nexample\n```';
+    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n## 新一节\n\n正文\n\n```\nexample\n```\n\n![[菜单.png]]';
     await render();
     // Capture the actual ClipboardItem without overwriting the system clipboard.
     Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
       window.copied=await (await items[0].getType('text/html')).text();
     }}});
   });
-  await page.locator('#gzhPreview img').last().click();
+  await page.locator('#gzhPreview img').nth(1).click();
   await page.locator('#imageWidth').fill('60');
   await page.waitForFunction(()=>editor.value.includes('![说明|60%]'));
   for(const tpl of await page.locator('#theme option').allTextContents()){
@@ -110,6 +110,16 @@ async function run(browser) {
     await page.evaluate(()=>{window.copied=null;});
     await page.click('#copy');
     await page.waitForFunction(()=>window.copied);
+    const checks=await page.evaluate(()=>{
+      const article=document.createElement('div');
+      article.innerHTML=window.copied;
+      const [px,percent,auto]=article.querySelectorAll('img');
+      const refWidth=parseFloat(gzhPreview.style.maxWidth)-48;
+      return [!window.copied.includes('gradient('),article.firstElementChild.style.maxWidth,
+        px.style.width.endsWith('%')&&Math.abs(parseFloat(px.style.width)*refWidth/100-120)<0.1,
+        percent.style.width,auto.style.width,[px,percent,auto].every(img=>img.dataset.w==='300')];
+    });
+    assert.deepEqual(checks,[true,'100%',true,'60%','100%',true],tpl);
     const pasted=await page.evaluate(()=>{
       const target=document.createElement('div');
       target.contentEditable='true';
@@ -120,21 +130,29 @@ async function run(browser) {
       target.firstElementChild.style.padding='0';
       const [first,second]=target.querySelectorAll('p'),[a,b]=target.querySelectorAll('img');
       const bold=[...second.children].find(el=>el.textContent==='加粗');
-      const blocks=[...target.firstElementChild.children].slice(0,9).map(el=>el.firstElementChild||el);
+      const blocks=[...target.firstElementChild.children].slice(0,11).map(el=>el.firstElementChild||el);
       const rects=blocks.map(el=>el.getBoundingClientRect());
       const gap=i=>Math.round(rects[i].top-rects[i-1].bottom);
       const result={
         lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,rects[0].height],
         gutters:rects.every(r=>r.left===24&&r.right===351),
-        gaps:[gap(1),gap(5),gap(6),gap(7),gap(8)],
-        styles:[getComputedStyle(bold).fontWeight,a.style.width,b.style.width,b.style.borderRadius,
+        gaps:[gap(1),gap(5),gap(6),gap(7),gap(8),gap(9),gap(10)],
+        styles:[getComputedStyle(bold).fontWeight,a.style.width.endsWith('%'),b.style.width,b.style.borderRadius,
           b.style.borderWidth,target.querySelector('[data-start]')===null]
       };
+      const imgs=[...target.querySelectorAll('img')];
+      result.responsive=[375,585,677].every(width=>{
+        target.style.width=width+'px';
+        return target.scrollWidth<=width&&imgs.every(img=>{
+          const r=img.getBoundingClientRect();
+          return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-(width-48)*parseFloat(img.style.width)/100)<1;
+        });
+      });
       target.remove();
       return result;
     });
-    assert.deepEqual(pasted,{lines:[1,'24px',48],gutters:true,gaps:[24,32,16,12,24],
-      styles:['700','120px','60%','12px','1px',true]},tpl);
+    assert.deepEqual(pasted,{lines:[1,'24px',48],gutters:true,gaps:[32,48,32,8,48,8,24],
+      responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
   }
   assert.deepEqual(errors,[]);
   console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');

@@ -487,10 +487,10 @@ document.getElementById('ghlink').href=REPO_URL; document.getElementById('ghlink
 
 // 公众号复合件用 inline-block + margin（公众号 paste 会剥 flex/gap，改成它保留的写法）
 // 绿色科技底部三连引导卡（固定件，渲染时追加到正文末尾）
-const GZH_FOOTER='<section style="background:radial-gradient(circle at center,#F9FAFB 0%,#FFFFFF 100%);border:1px solid #E5E7EB;border-radius:16px;padding:32px 20px;text-align:center;margin:36px 0 4px;box-sizing:border-box"><p style="font-size:13px;font-weight:bold;color:#111827;margin:0 0 20px">既然看到这里了，如果觉得有用，随手点个赞、在看、转发三连吧。</p><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#fff;border:1px solid #F3F4F6;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#6B7280;margin-top:6px">点赞</span></section><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#fff;border:1px solid #F3F4F6;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#6B7280;margin-top:6px">在看</span></section><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;box-shadow:0 2px 4px rgba(5,150,105,.15);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#059669;margin-top:6px">转发</span></section><p style="font-size:10px;color:#9CA3AF;letter-spacing:1px;margin:18px 0 0">THANKS FOR READING</p></section>';
+const GZH_FOOTER='<section style="background-color:#F9FAFB;border:1px solid #E5E7EB;border-radius:16px;padding:32px 20px;text-align:center;margin:36px 0 4px;box-sizing:border-box"><p style="font-size:13px;font-weight:bold;color:#111827;margin:0 0 20px">既然看到这里了，如果觉得有用，随手点个赞、在看、转发三连吧。</p><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#fff;border:1px solid #F3F4F6;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#6B7280;margin-top:6px">点赞</span></section><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#fff;border:1px solid #F3F4F6;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#6B7280;margin-top:6px">在看</span></section><section style="display:inline-block;text-align:center;margin:0 10px;vertical-align:top"><span style="display:inline-block;width:40px;height:40px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;box-shadow:0 2px 4px rgba(5,150,105,.15);line-height:40px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></span><span style="display:block;font-size:10px;font-weight:600;color:#059669;margin-top:6px">转发</span></section><p style="font-size:10px;color:#9CA3AF;letter-spacing:1px;margin:18px 0 0">THANKS FOR READING</p></section>';
 const THEMES={
   "绿色科技":{container:{'max-width':'677px','margin':'0 auto','background':'#fff','font-family':"-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif",'color':'#374151','line-height':'1.75','letter-spacing':'.3px','padding':'0 48px','font-size':'16px'},
-    rules:{'p':{'font-size':'16px','line-height':'1.9','margin':'0 0 24px','text-align':'justify','color':'#374151'},'strong':{'color':'#059669','font-weight':'700'},'mark':{'background':'linear-gradient(120deg,#FDE68A 0%,rgba(255,255,255,0) 100%)','padding':'0 4px','border-radius':'2px','font-weight':'600','color':'#111827'},'h1':{'font-size':'23px','font-weight':'900','color':'#111827','margin':'8px 0 20px','letter-spacing':'-1px'},'h2':{'font-size':'18px','font-weight':'900','color':'#111827','margin':'34px 0 18px','padding-left':'12px','border-left':'4px solid #059669','line-height':'1.3'},'h3':{'font-size':'15px','font-weight':'800','color':'#111827','margin':'26px 0 14px'},'blockquote':{'border-left':'3px solid #111','background':'#f3f3f3','margin':'24px 0','padding':'12px 16px','border-radius':'4px','color':'#374151'},'blockquote p':{'margin':'0'},'code':{'background':'rgba(5,150,105,.15)','color':'#047a53','padding':'2px 7px','border-radius':'4px','font-family':'ui-monospace,Menlo,monospace','font-size':'13px','font-weight':'600'},'pre':{'background':'#f6f7f8','border':'1px solid #e5e7eb','border-radius':'8px','padding':'16px','margin':'24px 0','line-height':'1.6','white-space':'pre-wrap','word-break':'break-word','overflow-wrap':'anywhere'},'pre code':{'background':'none','color':'#374151','padding':'0'},'img':{'display':'block','max-width':'100%','margin':'8px auto 24px','border-radius':'12px'},'ul':{'padding-left':'1.4em','margin':'0 0 24px'},'ol':{'padding-left':'1.4em','margin':'0 0 24px'},'li':{'margin':'0 0 8px','line-height':'1.9'},'a':{'color':'#059669'},'hr':{'border':'0','border-top':'1px solid #e5e7eb','margin':'32px 0'}},
+    rules:{'p':{'font-size':'16px','line-height':'1.9','margin':'0 0 24px','text-align':'justify','color':'#374151'},'strong':{'color':'#059669','font-weight':'700'},'mark':{'background-color':'#FEF3C7','padding':'0 4px','border-radius':'2px','font-weight':'600','color':'#111827'},'h1':{'font-size':'23px','font-weight':'900','color':'#111827','margin':'8px 0 20px','letter-spacing':'-1px'},'h2':{'font-size':'18px','font-weight':'900','color':'#111827','margin':'34px 0 18px','padding-left':'12px','border-left':'4px solid #059669','line-height':'1.3'},'h3':{'font-size':'15px','font-weight':'800','color':'#111827','margin':'26px 0 14px'},'blockquote':{'border-left':'3px solid #111','background':'#f3f3f3','margin':'24px 0','padding':'12px 16px','border-radius':'4px','color':'#374151'},'blockquote p':{'margin':'0'},'code':{'background':'rgba(5,150,105,.15)','color':'#047a53','padding':'2px 7px','border-radius':'4px','font-family':'ui-monospace,Menlo,monospace','font-size':'13px','font-weight':'600'},'pre':{'background':'#f6f7f8','border':'1px solid #e5e7eb','border-radius':'8px','padding':'16px','margin':'24px 0','line-height':'1.6','white-space':'pre-wrap','word-break':'break-word','overflow-wrap':'anywhere'},'pre code':{'background':'none','color':'#374151','padding':'0'},'img':{'display':'block','max-width':'100%','margin':'8px auto 24px','border-radius':'12px'},'ul':{'padding-left':'1.4em','margin':'0 0 24px'},'ol':{'padding-left':'1.4em','margin':'0 0 24px'},'li':{'margin':'0 0 8px','line-height':'1.9'},'a':{'color':'#059669'},'hr':{'border':'0','border-top':'1px solid #e5e7eb','margin':'32px 0'}},
     composites:{h1:(n,t)=>`<section style="margin:0"><section style="display:inline-block;vertical-align:middle;text-align:center;margin-right:${space(12)}"><span style="display:block;font-size:34px;font-weight:900;color:#059669;line-height:1;letter-spacing:-2px">${n}</span><span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF;letter-spacing:3px;margin-top:${space(4)}">PART</span></section><span style="display:inline-block;vertical-align:middle;width:1px;height:40px;background:#E5E7EB;margin-right:${space(12)}"></span><span style="display:inline-block;vertical-align:middle;max-width:75%;font-size:18px;font-weight:900;color:#111827;letter-spacing:.3px">${t}</span></section>`,
       h2:(n,t)=>`<section style="margin:0"><span style="display:inline-block;vertical-align:middle;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:${space(4)} ${space(8)};border-radius:12px;margin-right:${space(8)}">${n}</span><span style="display:inline-block;vertical-align:middle;max-width:84%;font-size:15px;font-weight:800;color:#111827">${t}</span></section>`},footer:GZH_FOOTER},
   "苹方周刊":{container:{'max-width':'677px','margin':'0 auto','background':'#fff','font-family':"Optima-Regular,Optima,PingFangSC-light,PingFangTC-light,'PingFang SC',Cambria,Cochin,Georgia,Times,'Times New Roman',serif",'color':'rgb(63, 63, 63)','line-height':'1.6','padding':'0 48px','font-size':'16px'},
@@ -661,11 +661,15 @@ function applyTheme(root,t){root.removeAttribute('style');
 const space=n=>getComputedStyle(document.documentElement).getPropertyValue('--s'+n).trim();
 // 每块只在上方留一次间距，复制时保留内联数值，不依赖最外层样式或 margin 合并。
 function spaceGzhBlocks(root,tags){
-  const gutter=space(24),chapter=space(32),subhead=space(16),intro=space(12);
+  const gutter=space(24),chapter=space(48),sectionGap=space(32),intro=space(8);
   const blocks=[...root.children];
   const heading=i=>/^H[1-6]$/.test(tags[i]);
+  const paragraph=el=>el?.matches('p')&&!el.querySelector('img');
   blocks.forEach((el,i)=>{
-    const gap=heading(i-1)?(heading(i)?subhead:intro):tags[i]==='H1'&&i?chapter:gutter;
+    let gap=gutter;
+    if(i>0&&heading(i))gap=heading(i-1)?sectionGap:chapter;
+    else if(heading(i-1))gap=intro;
+    else if(paragraph(el)&&paragraph(blocks[i-1]))gap=sectionGap;
     const section=document.createElement('section');
     section.style.boxSizing='border-box';
     section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?gutter:'0');
@@ -673,6 +677,7 @@ function spaceGzhBlocks(root,tags){
     if(heading(i)){
       el.style.padding='0';
       el.style.lineHeight='1.4';
+      el.style.textWrap='balance';
     }
     el.replaceWith(section);
     section.append(el);
@@ -692,7 +697,14 @@ async function renderGzh(version){
     Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',margin:'0',
       paddingBottom:nested&&el.nextElementSibling?space(8):'0'});
   }
-  for(const img of gzhPreview.querySelectorAll('img')){
+  // 将笔记中的像素宽度按模板版心换算为百分比，手机和桌面保持相同比例。
+  const contentWidth=parseFloat(gzhPreview.style.maxWidth)-2*parseFloat(space(24));
+  const images=[...gzhPreview.querySelectorAll('img')];
+  for(const img of images){
+    const width=img.style.width||img.getAttribute('width')||'100%';
+    const percent=width.endsWith('%')?parseFloat(width):100*parseFloat(width)/contentWidth;
+    img.style.width=(percent>0?Math.min(100,percent):100)+'%';
+    img.removeAttribute('width');img.removeAttribute('height');
     // 块级图片自身会换行，避免和 Markdown 的 br 叠出空行。
     if(img.previousSibling?.nodeName==='BR')img.previousSibling.remove();
     if(img.nextSibling?.nodeName==='BR')img.nextSibling.remove();
@@ -701,11 +713,18 @@ async function renderGzh(version){
   }
   if(t.footer)gzhPreview.insertAdjacentHTML('beforeend',t.footer);
   spaceGzhBlocks(gzhPreview,tags);
+  // 微信校验器在加载超时时需要原图宽度，不能用缩放后的显示宽度代替。
+  await Promise.all(images.map(async img=>{
+    if(!img.complete)await img.decode().catch(()=>{});
+    if(img.naturalWidth)img.dataset.w=img.naturalWidth;
+  }));
 }
 
 function wechatHtml(node){
   const article=document.createElement('section');
   article.style.cssText=node.style.cssText;
+  article.style.maxWidth='100%';
+  article.style.removeProperty('font-family');
   article.innerHTML=node.innerHTML;
   article.querySelectorAll('img').forEach(img=>{delete img.dataset.start;delete img.dataset.end;});
   article.querySelectorAll('mark').forEach(mark=>{
