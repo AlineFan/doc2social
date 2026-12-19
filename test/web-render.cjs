@@ -21,7 +21,7 @@ async function run(browser) {
     });
   });
   assert.deepEqual(headings,[['30px','1px','0px'],['24px','0px','4px'],['21px','2px','0px'],['18px','0px','0px']]);
-  const md='## 先更新\n\n'+'这段正文用于验证分页和**加粗**。'.repeat(21)+
+  const md='# 总览\n\n## 先更新\n\n### 注意事项\n\n#### 检查\n\n##### 说明\n\n###### 备注\n\n'+'这段正文用于验证分页和**加粗**。'.repeat(21)+
     '\n\n![[菜单.png]]\n\n更新后\n\n'+'长文跨页测试。'.repeat(200)+'\n\n```\n'+'跨页代码\n'.repeat(45)+'```';
   await page.evaluate(async md=>{
     const c=document.createElement('canvas');
@@ -43,7 +43,13 @@ async function run(browser) {
       const {pages}=drawCutlines();
       const top=xhsCard.getBoundingClientRect().top;
       const img=document.querySelector('#xhsBody img');
-      const rects=[img.getBoundingClientRect()];
+      const titles=[...document.querySelectorAll('#xhsBody :is(h1,h2,h3,h4,h5,h6)')];
+      const decorated=titles.map(el=>{
+        const css=getComputedStyle(el),marker=getComputedStyle(el,'::before');
+        return [css.borderTopWidth,css.borderBottomWidth,css.borderLeftWidth].some(w=>parseFloat(w)>0)||
+          (marker.content!=='none'&&parseFloat(marker.width)>0);
+      });
+      const rects=[img,...titles].map(el=>el.getBoundingClientRect());
       const walker=document.createTreeWalker(xhsCard,NodeFilter.SHOW_TEXT);
       const range=document.createRange();
       while(walker.nextNode()){
@@ -53,9 +59,10 @@ async function run(browser) {
         rects.push(...range.getClientRects());
       }
       const clipped=rects.filter(r=>pages.filter(p=>r.top-top>=p.start&&r.bottom-top<=p.end).length!==1);
-      return {clipped:clipped.length,height:img.offsetHeight,ratio:(img.offsetWidth-2)/(img.offsetHeight-2),
+      return {decorated,clipped:clipped.length,height:img.offsetHeight,ratio:(img.offsetWidth-2)/(img.offsetHeight-2),
         valid:pages.every(p=>p.end>p.start&&p.dest+p.end-p.start<=XTILE),pages:pages.length};
     },tpl);
+    assert.deepEqual(result.decorated,[true,true,true,true,true,true],tpl+' heading decorations');
     assert.equal(result.clipped,0,tpl+' clipped text or image');
     assert.ok(result.valid&&result.pages>2&&result.height<797&&Math.abs(result.ratio-.3)<.01,tpl);
   }
@@ -104,7 +111,7 @@ async function run(browser) {
   assert.ok((await page.locator('#editor').inputValue()).endsWith('![[菜单.png]]'));
   await page.click('[data-view=gzh]');
   await page.evaluate(async()=>{
-    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n## 新一节\n\n正文\n\n```\nexample\n```\n\n![[菜单.png]]\n\n### 三级标题\n\n正文';
+    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n## 新一节\n\n正文\n\n```\nexample\n```\n\n![[菜单.png]]\n\n### 三级标题\n\n正文\n\n#### 小节\n\n##### 说明\n\n###### 备注';
     await render();
     // Capture the actual ClipboardItem without overwriting the system clipboard.
     Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
@@ -161,13 +168,18 @@ async function run(browser) {
       const line=title.querySelector('span')||title;
       const style=getComputedStyle(line);
       result.underline=[style.borderBottomWidth,style.borderBottomColor,line.offsetWidth<title.offsetWidth];
+      result.chapters=blocks.slice(5,7).map(el=>el.textContent.includes('01')||el.textContent.startsWith('▍')||
+        [el,...el.children].some(e=>e.style.borderBottomWidth||e.style.borderLeftWidth));
+      result.markers=[...target.querySelectorAll('h4,h5,h6')].map(el=>el.firstElementChild?.offsetWidth>0);
       target.remove();
       return result;
     });
-    const {underline,...body}=pasted;
+    const {underline,chapters,markers,...body}=pasted;
+    assert.deepEqual(chapters,[true,true],tpl+' chapter styles');
+    assert.deepEqual(markers,[true,true,true],tpl+' small heading markers');
     if(tpl==='绿色科技')assert.deepEqual(underline,['2px','rgb(5, 150, 105)',true]);
     else if(tpl==='苹方周刊')assert.deepEqual(underline,['1px','rgb(134, 134, 139)',true]);
-    else assert.equal(underline[0],'0px');
+    else assert.ok(parseFloat(underline[0])>0&&underline[2],tpl+' short underline');
     assert.deepEqual(body,{lines:[1,'24px',48],gutters:true,gaps:[32,48,32,8,48,8,24],
       responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
   }

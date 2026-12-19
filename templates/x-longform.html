@@ -125,8 +125,17 @@
   }
   .article-body p { margin-bottom: 20px; }
   .article-body p:last-child { margin-bottom: 0; }
-  .article-body h2 { font-size: 22px; font-weight: 800; margin: 28px 0 12px; color: #0f1419; }
-  .article-body h3 { font-size: 18px; font-weight: 700; margin: 22px 0 10px; color: #0f1419; }
+  .article-body { --s4: 4px; --s8: 8px; --s12: 12px; --s16: 16px; --s24: 24px; --s32: 32px; --s48: 48px; --accent: #1d9bf0; }
+  .article-body :is(h1,h2,h3,h4,h5,h6) { line-height: 1.35; text-wrap: balance; }
+  .article-body h1 { font-size: 26px; font-weight: 800; margin: var(--s48) 0 var(--s16); padding-bottom: var(--s12); border-bottom: 2px solid var(--accent); }
+  .article-body h2 { font-size: 22px; font-weight: 800; margin: var(--s32) 0 var(--s12); padding-left: var(--s12); border-left: 4px solid var(--accent); }
+  .article-body h3 { font-size: 18px; margin: var(--s24) 0 var(--s8); width: fit-content; max-width: 100%; padding-bottom: var(--s4); border-bottom: 2px solid var(--accent); }
+  .article-body :is(h4,h5,h6) { font-size: 15px; font-weight: 600; margin: var(--s16) 0 var(--s8); }
+  .article-body h4 { font-size: 16px; margin-top: var(--s24); }
+  .article-body :is(h4,h5,h6)::before { content: ""; display: inline-block; width: var(--s8); height: var(--s8); background: var(--accent); margin-right: var(--s8); vertical-align: middle; box-sizing: border-box; }
+  .article-body h5::before { border: 2px solid var(--accent); border-radius: 50%; background: none; }
+  .article-body h6::before { width: var(--s12); height: 2px; }
+  .article-body > :first-child { margin-top: 0; }
   .article-body strong { color: #0f1419; font-weight: 700; }
   .article-body em { color: #0f1419; font-style: italic; }
   .article-body a { color: #1d9bf0; text-decoration: none; }
@@ -185,7 +194,6 @@
     border-radius: 12px; margin: 16px 0;
     border: 1px solid #eff3f4;
   }
-  .article-body h1 { font-size: 26px; font-weight: 800; margin: 26px 0 12px; color: #0f1419; }
   .article-body hr { border: none; border-top: 1px solid #eff3f4; margin: 24px 0; }
 
   .article-end { height: 32px; }
