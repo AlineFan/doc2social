@@ -12,6 +12,15 @@ async function run(browser) {
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve('index.html')).href);
   await page.click('[data-view=xhs]');
+  const headings=await page.evaluate(async()=>{
+    editor.value='# 大标题\n\n## 章节\n\n### 小标题\n\n#### 小节\n\n正文';
+    await render();
+    return [...document.querySelectorAll('#xhsBody :is(h1,h2,h3,h4)')].map(el=>{
+      const css=getComputedStyle(el);
+      return [css.fontSize,css.borderBottomWidth,css.borderLeftWidth];
+    });
+  });
+  assert.deepEqual(headings,[['30px','1px','0px'],['24px','0px','4px'],['21px','2px','0px'],['18px','0px','0px']]);
   const md='## 先更新\n\n'+'这段正文用于验证分页和**加粗**。'.repeat(21)+
     '\n\n![[菜单.png]]\n\n更新后\n\n'+'长文跨页测试。'.repeat(200)+'\n\n```\n'+'跨页代码\n'.repeat(45)+'```';
   await page.evaluate(async md=>{
@@ -95,7 +104,7 @@ async function run(browser) {
   assert.ok((await page.locator('#editor').inputValue()).endsWith('![[菜单.png]]'));
   await page.click('[data-view=gzh]');
   await page.evaluate(async()=>{
-    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n## 新一节\n\n正文\n\n```\nexample\n```\n\n![[菜单.png]]';
+    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n## 新一节\n\n正文\n\n```\nexample\n```\n\n![[菜单.png]]\n\n### 三级标题\n\n正文';
     await render();
     // Capture the actual ClipboardItem without overwriting the system clipboard.
     Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
@@ -148,10 +157,18 @@ async function run(browser) {
           return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-(width-48)*parseFloat(img.style.width)/100)<1;
         });
       });
+      const title=target.querySelector('h3');
+      const line=title.querySelector('span')||title;
+      const style=getComputedStyle(line);
+      result.underline=[style.borderBottomWidth,style.borderBottomColor,line.offsetWidth<title.offsetWidth];
       target.remove();
       return result;
     });
-    assert.deepEqual(pasted,{lines:[1,'24px',48],gutters:true,gaps:[32,48,32,8,48,8,24],
+    const {underline,...body}=pasted;
+    if(tpl==='绿色科技')assert.deepEqual(underline,['2px','rgb(5, 150, 105)',true]);
+    else if(tpl==='苹方周刊')assert.deepEqual(underline,['1px','rgb(134, 134, 139)',true]);
+    else assert.equal(underline[0],'0px');
+    assert.deepEqual(body,{lines:[1,'24px',48],gutters:true,gaps:[32,48,32,8,48,8,24],
       responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
   }
   assert.deepEqual(errors,[]);
