@@ -1,0 +1,135 @@
+// node test/web-render.cjs (Chrome). Set HTML2CANVAS_PATH for offline testing.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright-core');
+
+async function run(browser) {
+  const page = await browser.newPage({viewport:{width:1440,height:900}});
+  await page.route('**/marked.min.js', r=>r.fulfill({path:path.resolve('node_modules/marked/lib/marked.umd.js')}));
+  if(process.env.HTML2CANVAS_PATH)await page.route('**/html2canvas.min.js',r=>r.fulfill({path:process.env.HTML2CANVAS_PATH}));
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(pathToFileURL(path.resolve('index.html')).href);
+  await page.click('[data-view=xhs]');
+  const md='## 先更新\n\n'+'这段正文用于验证分页和**加粗**。'.repeat(21)+
+    '\n\n![[菜单.png]]\n\n更新后\n\n'+'长文跨页测试。'.repeat(200)+'\n\n```\n'+'跨页代码\n'.repeat(45)+'```';
+  await page.evaluate(async md=>{
+    const c=document.createElement('canvas');
+    c.width=300;c.height=1000;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#eef0e6';ctx.fillRect(0,0,300,1000);
+    ctx.fillStyle='#e31539';ctx.fillRect(0,0,300,20);ctx.fillRect(0,980,300,20);
+    imageIndex['菜单.png']=await new Promise(r=>c.toBlob(r));
+    editor.value=md;
+    await render();
+  },md);
+  const templates=await page.locator('#xhsTpl option').evaluateAll(opts=>opts.map(o=>o.value));
+  for(const tpl of templates){
+    const result=await page.evaluate(async tpl=>{
+      xhsTpl.value=tpl;
+      // Override the X banner so its first article image stays in the body.
+      bannerUrl=IMG_PLACEHOLDER;
+      await render();
+      const {pages}=drawCutlines();
+      const top=xhsCard.getBoundingClientRect().top;
+      const img=document.querySelector('#xhsBody img');
+      const rects=[img.getBoundingClientRect()];
+      const walker=document.createTreeWalker(xhsCard,NodeFilter.SHOW_TEXT);
+      const range=document.createRange();
+      while(walker.nextNode()){
+        const text=walker.currentNode;
+        if(!text.data.trim()||text.parentElement.closest('.cutline'))continue;
+        range.selectNodeContents(text);
+        rects.push(...range.getClientRects());
+      }
+      const clipped=rects.filter(r=>pages.filter(p=>r.top-top>=p.start&&r.bottom-top<=p.end).length!==1);
+      return {clipped:clipped.length,height:img.offsetHeight,ratio:(img.offsetWidth-2)/(img.offsetHeight-2),
+        valid:pages.every(p=>p.end>p.start&&p.dest+p.end-p.start<=XTILE),pages:pages.length};
+    },tpl);
+    assert.equal(result.clipped,0,tpl+' clipped text or image');
+    assert.ok(result.valid&&result.pages>2&&result.height<797&&Math.abs(result.ratio-.3)<.01,tpl);
+  }
+
+  await page.setViewportSize({width:375,height:812});
+  await page.selectOption('#xhsTpl','极简风');
+  await page.evaluate(async()=>{singleCard.checked=true;await render();});
+  await page.waitForFunction(()=>xhsCard.getBoundingClientRect().width<375);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),375);
+  const downloads=[];
+  page.on('download',download=>downloads.push(download));
+  await page.click('#exportPng');
+  await page.waitForFunction(()=>!document.querySelector('#exportPng').disabled);
+  const count=await page.locator('.cutline').count()+1;
+  assert.equal(downloads.length,count,await page.locator('#status').innerText());
+  let markedPages=0;
+  for(const download of downloads){
+    const image=await require('node:fs/promises').readFile(await download.path(),'base64');
+    const red=await page.evaluate(async data=>{
+      const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+      if(img.width!==1196||img.height!==1594)throw Error('Wrong PNG dimensions');
+      const c=document.createElement('canvas');c.width=1;c.height=img.height;
+      const ctx=c.getContext('2d');ctx.drawImage(img,-img.width/2,0);
+      const pixels=ctx.getImageData(0,0,1,img.height).data;
+      const rows=[];
+      for(let i=0;i<pixels.length;i+=4)if(pixels[i]>200&&pixels[i+1]<50)rows.push(i/4);
+      return rows;
+    },image);
+    if(red.length){
+      markedPages++;
+      assert.ok(red.at(-1)-red[0]>1300&&red[0]>=48&&red.at(-1)<1594-48,'both ends of the tall image fit');
+    }
+  }
+  assert.equal(markedPages,1);
+  await page.evaluate(async()=>{
+    editor.value='短文\n\n![[菜单.png|64]]\n\n![[菜单.png|64]]';
+    await render();
+  });
+  assert.equal(await page.locator('.cutline').count(),0,'short text with images stays on one card');
+  await page.locator('#xhsBody img').first().click();
+  await page.locator('#imageWidth').fill('20');
+  await page.locator('#xhsBody img').last().click();
+  await page.locator('#imageWidth').fill('25');
+  assert.equal(await page.locator('#editor').inputValue(),'短文\n\n![[菜单.png|20%]]\n\n![[菜单.png|25%]]');
+  await page.click('#imageReset');
+  assert.ok((await page.locator('#editor').inputValue()).endsWith('![[菜单.png]]'));
+  await page.click('[data-view=gzh]');
+  await page.evaluate(async()=>{
+    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)';
+    await render();
+    // Capture the actual ClipboardItem without overwriting the system clipboard.
+    Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
+      window.copied=await (await items[0].getType('text/html')).text();
+    }}});
+  });
+  await page.locator('#gzhPreview img').last().click();
+  await page.locator('#imageWidth').fill('60');
+  await page.waitForFunction(()=>editor.value.includes('![说明|60%]'));
+  for(const tpl of await page.locator('#theme option').allTextContents()){
+    await page.selectOption('#theme',tpl);
+    await page.evaluate(()=>{window.copied=null;});
+    await page.click('#copy');
+    await page.waitForFunction(()=>window.copied);
+    const pasted=await page.evaluate(()=>{
+      const target=document.createElement('div');
+      target.contentEditable='true';
+      document.body.append(target);target.focus();
+      document.execCommand('insertHTML',false,window.copied);
+
+      const [first,second]=target.querySelectorAll('p'),[a,b]=target.querySelectorAll('img');
+      const bold=[...second.children].find(el=>el.textContent==='加粗');
+      const result=[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,first.style.paddingBottom,
+        getComputedStyle(bold).fontWeight,a.style.width,b.style.width,b.style.borderRadius,
+        b.style.borderWidth,target.querySelector('[data-start]')===null];
+      target.remove();
+      return result;
+    });
+    assert.deepEqual(pasted,[1,'28px','16px','700','120px','60%','12px','1px',true],tpl);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try{await run(browser);}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

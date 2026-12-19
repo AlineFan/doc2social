@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   :root{
+    --s4:4px;--s8:8px;--s12:12px;--s16:16px;--s24:24px;--s32:32px;--s48:48px;--s64:64px;
     --bg:#f1ede2; --surface:#faf7ee; --text:#2b2a24; --muted:#7c7869; --faint:#a9a594;
     --line:#e4dfd0; --line-2:#ece7db; --accent:#6f9079; --accent-deep:#4c6b54;
     --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Monaco,Consolas,monospace;
@@ -103,167 +104,168 @@
     #showcaseLightbox img{max-width:calc(100vw - 32px);max-height:calc(100vh - 32px)}
     #showcaseLightbox button{right:12px;top:12px}
   }
-  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 0 auto;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
-  .toolbar .grp{display:flex;align-items:center;gap:6px}
+  .toolbar{display:flex;align-items:center;gap:var(--s8);flex-wrap:wrap;flex:0 0 auto;padding:var(--s8) var(--s16);border-bottom:1px solid var(--line);background:var(--surface)}
+  .toolbar .grp{display:flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:var(--s4)}
   .toolbar .sp{flex:1}
-  .tb-btn{font:inherit;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text);line-height:1}
+  .tb-btn{font:inherit;font-size:13px;font-weight:600;padding:var(--s8) var(--s12);cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text);line-height:1}
   .tb-btn:hover{border-color:var(--faint)}
   .tb-btn.primary{background:var(--accent-deep);color:#fff;border-color:var(--accent-deep)}
   .tb-btn.primary:hover{opacity:.88}
   .tb-btn.ok{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;transition:background .15s}
   .tb-btn.err{background:#c0392b;border-color:#c0392b;color:#fff}
-  select,input.field{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);background:var(--surface);color:var(--text);line-height:1}
+  select,input.field{font:inherit;font-size:13px;padding:var(--s8);border:1px solid var(--line);background:var(--surface);color:var(--text);line-height:1}
   .lbl{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
-  #status{flex:0 0 auto;font-family:var(--mono);font-size:12px;color:var(--muted);padding:7px 16px;border-bottom:1px solid var(--line);background:var(--bg);min-height:31px}
+  #status{flex:0 0 auto;font-family:var(--mono);font-size:12px;color:var(--muted);padding:var(--s8) var(--s16);border-bottom:1px solid var(--line);background:var(--bg);min-height:31px}
   .split{flex:1;min-height:0;display:flex}
-  .pane{flex:1;min-width:0;display:flex;flex-direction:column}
+  .pane{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
   .pane+.pane{border-left:1px solid var(--line)}
-  .pane .cap{font-family:var(--mono);font-size:11px;color:var(--faint);padding:7px 14px;border-bottom:1px solid var(--line-2);background:var(--surface)}
-  #editor{flex:1;border:0;padding:18px;font-family:var(--mono);font-size:13px;line-height:1.75;resize:none;outline:none;background:var(--surface);color:var(--text)}
+  .pane .cap{font-family:var(--mono);font-size:11px;color:var(--faint);padding:var(--s8) var(--s12);border-bottom:1px solid var(--line-2);background:var(--surface)}
+  #editor{flex:1;min-height:0;border:0;padding:var(--s16);font-family:var(--mono);font-size:13px;line-height:1.75;resize:none;outline:none;background:var(--surface);color:var(--text)}
   .previewWrap{flex:1;overflow:auto;background:#eae5d8}
   [data-theme="dark"] .previewWrap{background:#0b0b0a}
-  #gzhPreview{padding:26px 0;background:transparent}
+  #gzhPreview{padding:var(--s24) 0;background:transparent}
 
-  /* ---- 小红书卡（两模板共用外框 + 切页线）---- */
-  #xhsStage{padding:26px;display:flex;justify-content:center;overflow:auto}
-  #xhsCard{width:598px;flex-shrink:0;position:relative;background:#fff;border:1px solid #ececec}
+  #mdpick{max-width:100%}
+  #imageTools{display:flex;align-items:center;gap:var(--s8);font-size:13px;padding:var(--s8) var(--s16);background:var(--surface)}
+  #imageTools[hidden]{display:none}
+  #imageWidth{flex:1;min-width:0;accent-color:var(--accent-deep)}
+  #gzhPreview img[data-start],#xhsBody img[data-start]{cursor:pointer}
+
+  /* 小红书预览与导出共用版心 */
+  #xhsCard .article-body :is(h1,h2){margin:var(--s32) 0 var(--s12);line-height:1.35}
+  #xhsCard .article-body h3{margin:var(--s24) 0 var(--s12);line-height:1.35}
+  #xhsCard .article-body p{margin:0 0 var(--s24)}
+  #xhsCard .article-body li{margin:0 0 var(--s8)}
+  #xhsCard #xhsBody > :first-child{margin-top:0}
+  #xhsCard .article-body img{display:block;box-sizing:border-box;width:100%;height:auto;max-width:100%;margin:var(--s16) auto;border:1px solid rgba(60,60,60,.22);border-radius:var(--s12)}
+  #xhsCard.tpl-coffee .article-body img{box-shadow:var(--coffee-image-shadow) 0 2px 4px}
+  #xhsStage{padding:var(--s16);overflow:hidden}
+  #xhsCard{margin:0 auto;transform-origin:top left;width:598px;position:relative;background:#fff}
   #xhsCard .xbanner img{width:100%;display:block}
   #xhsCard .article-end{height:36px}
   #xhsCard .cutline{position:absolute;left:0;right:0;border-top:2px dashed #3a6fd8;pointer-events:none;z-index:5}
-  #xhsCard .cutline span{position:absolute;right:6px;top:-9px;background:#3a6fd8;color:#fff;font-size:10px;font-family:var(--mono);padding:1px 6px;border-radius:2px}
+  #xhsCard .cutline span{position:absolute;right:6px;top:-9px;background:#3a6fd8;color:#fff;font-size:10px;font-family:var(--mono);padding:var(--s4);border-radius:2px}
   /* 极简风（宋体，参考图5，大留白）*/
   #xhsCard.tpl-min{color:#1a1a1a;font-family:var(--song)}
-  #xhsCard.tpl-min .xhead{display:flex;gap:13px;align-items:center;padding:38px 48px 24px}
+  #xhsCard.tpl-min .xhead{display:flex;gap:var(--s12);align-items:center;padding:var(--s32) var(--s48) var(--s24)}
   #xhsCard.tpl-min .xav{width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5b8def,#3a6fd8);color:#fff;font-size:19px;font-weight:700;font-family:var(--sans)}
   #xhsCard.tpl-min .xav img{width:100%;height:100%;object-fit:cover}
   #xhsCard.tpl-min .xname{font-size:18px;font-weight:700;color:#1a1a1a}
-  #xhsCard.tpl-min .xdate{font-size:14px;color:#9aa0aa;margin-top:3px;font-family:var(--sans)}
-  #xhsCard.tpl-min .xbanner{margin:0 48px 26px;border-radius:14px;overflow:hidden}
-  #xhsCard.tpl-min .article-body{padding:0 48px 38px;font-size:19px;line-height:1.95;color:#1a1a1a;word-break:break-word}
-  #xhsCard.tpl-min .article-body p{margin:0 0 24px}
-  #xhsCard.tpl-min .article-body h1{font-size:25px;font-weight:700;margin:6px 0 18px;line-height:1.35}
-  #xhsCard.tpl-min .article-body h2{font-size:21px;font-weight:700;margin:32px 0 14px}
-  #xhsCard.tpl-min .article-body h3{font-size:19px;font-weight:700;margin:24px 0 12px}
+  #xhsCard.tpl-min .xdate{font-size:14px;color:#9aa0aa;margin-top:var(--s4);font-family:var(--sans)}
+  #xhsCard.tpl-min .xbanner{margin:0 var(--s48) var(--s24);border-radius:14px;overflow:hidden}
+  #xhsCard.tpl-min .article-body{padding:0 var(--s48) var(--s32);font-size:19px;line-height:1.75;color:#1a1a1a;word-break:break-word}
+  #xhsCard.tpl-min .article-body h1{font-size:25px;font-weight:700;line-height:1.35}
+  #xhsCard.tpl-min .article-body h2{font-size:21px;font-weight:700}
+  #xhsCard.tpl-min .article-body h3{font-size:19px;font-weight:700}
   #xhsCard.tpl-min .article-body strong{font-weight:700;color:#111}
-  #xhsCard.tpl-min .article-body mark{background:#fff2a8;padding:0 3px}
-  #xhsCard.tpl-min .article-body blockquote{margin:0 0 24px;padding:4px 18px;border-left:3px solid #d0d3d9;color:#5a5f68}
+  #xhsCard.tpl-min .article-body mark{background:#fff2a8;padding:0 var(--s4)}
+  #xhsCard.tpl-min .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) var(--s16);border-left:3px solid #d0d3d9;color:#5a5f68}
   #xhsCard.tpl-min .article-body blockquote p{margin:0}
-  #xhsCard.tpl-min .article-body code{background:#f4f5f7;border-radius:5px;padding:2px 7px;font-size:15px;font-family:var(--mono);color:#1a1a1a}
-  #xhsCard.tpl-min .article-body pre{background:#111;color:#f5f5f5;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono);border-radius:10px;padding:16px 18px;margin:0 0 24px}
+  #xhsCard.tpl-min .article-body code{background:#f4f5f7;border-radius:5px;padding:var(--s4) var(--s8);font-size:15px;font-family:var(--mono);color:#1a1a1a}
+  #xhsCard.tpl-min .article-body pre{background:#111;color:#f5f5f5;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono);border-radius:10px;padding:var(--s16);margin:0 0 var(--s24)}
   #xhsCard.tpl-min .article-body pre code{background:transparent;padding:0;color:inherit}
-  #xhsCard.tpl-min .article-body ul,#xhsCard.tpl-min .article-body ol{padding-left:26px;margin:0 0 24px}
-  #xhsCard.tpl-min .article-body li{margin:0 0 10px}
-  #xhsCard.tpl-min .article-body img{width:100%;display:block;border-radius:12px;margin:18px 0}
+  #xhsCard.tpl-min .article-body ul,#xhsCard.tpl-min .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
   #xhsCard.tpl-min .article-end{height:0}
   /* X长文（X 全套 chrome）*/
   #xhsCard.tpl-x{color:#0f1419;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC",sans-serif}
-  #xhsCard.tpl-x .pinned-bar{display:flex;align-items:center;gap:9px;padding:38px 16px 8px;color:#536471;font-size:13px;font-weight:500}
+  #xhsCard.tpl-x .pinned-bar{display:flex;align-items:center;gap:var(--s8);padding:var(--s32) var(--s16) var(--s8);color:#536471;font-size:13px;font-weight:500}
   #xhsCard.tpl-x .pin-icon{width:15px;height:15px;fill:#536471}
-  #xhsCard.tpl-x .user-row{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 16px 12px}
-  #xhsCard.tpl-x .user-left{display:flex;align-items:center;gap:12px}
+  #xhsCard.tpl-x .user-row{display:flex;align-items:flex-start;justify-content:space-between;padding:var(--s4) var(--s16) var(--s12)}
+  #xhsCard.tpl-x .user-left{display:flex;align-items:center;gap:var(--s12)}
   #xhsCard.tpl-x .avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d9bf0,#0d6ebd);color:#fff;font-size:18px;font-weight:700}
   #xhsCard.tpl-x .avatar img{width:100%;height:100%;object-fit:cover}
-  #xhsCard.tpl-x .user-info{display:flex;flex-direction:column;gap:1px}
-  #xhsCard.tpl-x .display-name-row{display:flex;align-items:center;gap:4px}
+  #xhsCard.tpl-x .user-info{display:flex;flex-direction:column;gap:var(--s4)}
+  #xhsCard.tpl-x .display-name-row{display:flex;align-items:center;gap:var(--s4)}
   #xhsCard.tpl-x .display-name{font-size:15px;font-weight:700;line-height:1.3}
   #xhsCard.tpl-x .verified-badge{width:18px;height:18px;flex-shrink:0}
   #xhsCard.tpl-x .handle{font-size:14px;color:#536471}
-  #xhsCard.tpl-x .follow-btn{border:1px solid #cfd9de;border-radius:20px;padding:6px 16px;font-size:14px;font-weight:700;color:#0f1419;background:transparent}
+  #xhsCard.tpl-x .follow-btn{border:1px solid #cfd9de;border-radius:20px;padding:var(--s4) var(--s16);font-size:14px;font-weight:700;color:#0f1419;background:transparent}
   #xhsCard.tpl-x .more-icon{width:20px;height:20px;fill:#536471}
-  #xhsCard.tpl-x .banner{margin:0 16px 14px}
-  #xhsCard.tpl-x .banner img{width:100%;display:block;border-radius:16px;max-height:320px;object-fit:cover}
+  #xhsCard.tpl-x .banner{margin:0 var(--s16) var(--s12)}
+  #xhsCard.tpl-x .banner img{max-width:100%;max-height:320px;display:block;margin:0 auto;border-radius:12px;border:1px solid rgba(60,60,60,.2)}
   #xhsCard.tpl-x .banner-placeholder{height:220px;background:#f7f9f9;border:1px solid #eff3f4;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#8b98a5;font-size:14px}
-  #xhsCard.tpl-x .article-title{font-size:28px;font-weight:800;line-height:1.2;padding:0 16px 4px;letter-spacing:-.3px}
-  #xhsCard.tpl-x .stats-row{display:flex;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid #eff3f4;border-top:1px solid #eff3f4;margin:14px 0;flex-wrap:wrap}
-  #xhsCard.tpl-x .stat{display:flex;align-items:center;gap:6px;font-size:14px;color:#536471}
+  #xhsCard.tpl-x .article-title{font-size:28px;font-weight:800;line-height:1.2;padding:0 var(--s16) var(--s4);letter-spacing:-.3px}
+  #xhsCard.tpl-x .stats-row{display:flex;align-items:center;gap:var(--s16);padding:var(--s12) var(--s16);border-bottom:1px solid #eff3f4;border-top:1px solid #eff3f4;margin:var(--s12) 0;flex-wrap:wrap}
+  #xhsCard.tpl-x .stat{display:flex;align-items:center;gap:var(--s4);font-size:14px;color:#536471}
   #xhsCard.tpl-x .stat-icon{width:18px;height:18px;fill:#536471;flex-shrink:0}
   #xhsCard.tpl-x .stat-num{font-weight:700;color:#0f1419}
   #xhsCard.tpl-x .stat-label{color:#536471}
   #xhsCard.tpl-x .stat-divider{width:1px;height:16px;background:#eff3f4;flex-shrink:0}
-  #xhsCard.tpl-x .article-body{padding:0 48px 38px;font-size:17px;line-height:1.75;color:#0f1419;word-break:break-word}
-  #xhsCard.tpl-x .article-body p{margin:0 0 20px}
-  #xhsCard.tpl-x .article-body h1{font-size:26px;font-weight:800;margin:26px 0 12px}
-  #xhsCard.tpl-x .article-body h2{font-size:22px;font-weight:800;margin:28px 0 12px}
-  #xhsCard.tpl-x .article-body h3{font-size:18px;font-weight:700;margin:22px 0 10px}
+  #xhsCard.tpl-x .article-body{padding:0 var(--s48) var(--s32);font-size:17px;line-height:1.75;color:#0f1419;word-break:break-word}
+  #xhsCard.tpl-x .article-body h1{font-size:26px;font-weight:800}
+  #xhsCard.tpl-x .article-body h2{font-size:22px;font-weight:800}
+  #xhsCard.tpl-x .article-body h3{font-size:18px;font-weight:700}
   #xhsCard.tpl-x .article-body strong{font-weight:700}
-  #xhsCard.tpl-x .article-body mark{background:#fff2a8;padding:0 3px}
+  #xhsCard.tpl-x .article-body mark{background:#fff2a8;padding:0 var(--s4)}
   #xhsCard.tpl-x .article-body a{color:#1d9bf0}
-  #xhsCard.tpl-x .article-body blockquote{margin:0 0 20px;padding:12px 14px;border-left:3px solid #111;background:#f3f3f3;color:#111;font-size:16px;line-height:1.6}
+  #xhsCard.tpl-x .article-body blockquote{margin:0 0 var(--s24);padding:var(--s12);border-left:3px solid #111;background:#f3f3f3;color:#111;font-size:16px;line-height:1.6}
   #xhsCard.tpl-x .article-body blockquote p{margin:0}
-  #xhsCard.tpl-x .article-body code{background:#f7f9f9;border:1px solid #eff3f4;border-radius:4px;padding:2px 6px;font-size:14px;font-family:var(--mono)}
-  #xhsCard.tpl-x .article-body pre{background:#111;color:#f5f5f5;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono);border-radius:8px;padding:14px 16px;margin:0 0 20px}
+  #xhsCard.tpl-x .article-body code{background:#f7f9f9;border:1px solid #eff3f4;border-radius:4px;padding:var(--s4);font-size:14px;font-family:var(--mono)}
+  #xhsCard.tpl-x .article-body pre{background:#111;color:#f5f5f5;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono);border-radius:8px;padding:var(--s12) var(--s16);margin:0 0 var(--s24)}
   #xhsCard.tpl-x .article-body pre code{background:transparent;border:none;padding:0;color:inherit}
-  #xhsCard.tpl-x .article-body ul,#xhsCard.tpl-x .article-body ol{padding-left:24px;margin:0 0 20px}
-  #xhsCard.tpl-x .article-body li{margin:0 0 8px}
-  #xhsCard.tpl-x .article-body img{width:100%;display:block;border-radius:12px;margin:16px 0;border:1px solid #eff3f4}
+  #xhsCard.tpl-x .article-body ul,#xhsCard.tpl-x .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
   #xhsCard.tpl-x .article-end{height:0}
 
   /* 莫兰迪：参考包装标签的直角色带、米白纸面与细横线 */
-  .coffee-swatches{display:none;align-items:center;gap:6px}
+  .coffee-swatches{display:none;align-items:center;gap:var(--s4)}
   .coffee-swatches.on{display:flex}
   .coffee-swatch{width:18px;height:18px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:0;background:var(--swatch);cursor:pointer}
   .coffee-swatch.on{outline:2px solid var(--text);outline-offset:2px}
   #xhsCard.tpl-coffee{--coffee-accent:#c6dfd5;background:#faf7ee;border:0;color:#3d3d3a;font-family:Charter,Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
-  #xhsCard.tpl-coffee .coffee-head{background:var(--coffee-accent);padding:34px 48px 28px;display:flex;flex-direction:column;gap:36px;box-sizing:border-box}
+  #xhsCard.tpl-coffee .coffee-head{background:var(--coffee-accent);padding:var(--s32) var(--s48) var(--s24);display:flex;flex-direction:column;gap:var(--s32);box-sizing:border-box}
   #xhsCard.tpl-coffee .coffee-title{max-width:none;margin:0;font-size:34px;font-weight:700;letter-spacing:0;line-height:1.18;overflow-wrap:anywhere}
   #xhsCard.tpl-coffee .coffee-byline{display:flex;justify-content:space-between;align-items:end;width:100%;font-size:17px;font-weight:600;line-height:1.3}
   #xhsCard.tpl-coffee .coffee-byline span{font-size:17px;font-weight:500}
-  #xhsCard.tpl-coffee .coffee-author{display:flex;align-items:center;gap:12px}
+  #xhsCard.tpl-coffee .coffee-author{display:flex;align-items:center;gap:var(--s12)}
   #xhsCard.tpl-coffee .coffee-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#faf7ee;border:1px solid rgba(61,61,58,.16);font-size:18px;font-weight:700;flex:0 0 46px}
   #xhsCard.tpl-coffee .coffee-avatar img{width:100%;height:100%;object-fit:cover}
-  #xhsCard.tpl-coffee .article-body{padding:22px 48px 18px;font-size:18px;line-height:1.58;word-break:break-word}
-  #xhsCard.tpl-coffee .article-body p{margin:0 0 18px}
-  #xhsCard.tpl-coffee .article-body h1{font-size:28px;line-height:1.15;margin:28px 0 14px}
-  #xhsCard.tpl-coffee .article-body h2{font-size:22px;line-height:1.2;margin:30px 0 14px;padding-top:18px;border-top:1px solid #dedbd1}
-  #xhsCard.tpl-coffee .article-body h3{font-size:18px;line-height:1.3;margin:24px 0 12px}
+  #xhsCard.tpl-coffee .article-body{padding:var(--s24) var(--s48) var(--s16);font-size:18px;line-height:1.58;word-break:break-word}
+  #xhsCard.tpl-coffee .article-body h1{font-size:28px;line-height:1.15}
+  #xhsCard.tpl-coffee .article-body h2{font-size:22px;line-height:1.2;padding-top:var(--s16);border-top:1px solid #dedbd1}
+  #xhsCard.tpl-coffee .article-body h3{font-size:18px;line-height:1.3}
   #xhsCard.tpl-coffee .article-body strong{font-weight:800}
-  #xhsCard.tpl-coffee .article-body mark{background:var(--coffee-accent);color:#111;padding:1px 3px}
-  #xhsCard.tpl-coffee .article-body blockquote{margin:0 0 18px;padding:4px 0 4px 14px;border-left:3px solid var(--coffee-accent);color:#34312c}
+  #xhsCard.tpl-coffee .article-body mark{background:var(--coffee-accent);color:#111;padding:var(--s4)}
+  #xhsCard.tpl-coffee .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) 0 var(--s4) var(--s12);border-left:3px solid var(--coffee-accent);color:#34312c}
   #xhsCard.tpl-coffee .article-body blockquote p{margin:0}
-  #xhsCard.tpl-coffee .morandi-code{margin:1.5em 0;overflow:hidden;border:1px solid rgba(0,0,0,.08);border-radius:6px;background:#fafafa;box-shadow:rgba(140,140,160,.08) 0 1px 4px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace}
-  #xhsCard.tpl-coffee .morandi-code-head{display:block;padding:4px 10px;font-size:15px;line-height:1;letter-spacing:2px;color:#bbb;background:#f2f2f2;border-bottom:1px solid rgba(0,0,0,.04)}
+  #xhsCard.tpl-coffee .morandi-code{margin:var(--s24) 0;overflow:hidden;border:1px solid rgba(0,0,0,.08);border-radius:6px;background:#fafafa;box-shadow:rgba(140,140,160,.08) 0 1px 4px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace}
+  #xhsCard.tpl-coffee .morandi-code-head{display:block;padding:var(--s4) var(--s8);font-size:15px;line-height:1;letter-spacing:2px;color:#bbb;background:#f2f2f2;border-bottom:1px solid rgba(0,0,0,.04)}
   #xhsCard.tpl-coffee .article-body code{background:transparent;border:0;padding:0;font-size:12px;font-family:Menlo,Monaco,Consolas,"Courier New",monospace;color:#383a42}
-  #xhsCard.tpl-coffee .article-body pre{background:#fff;border:0;padding:.6em 1em 1em;margin:0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:Menlo,Monaco,Consolas,"Courier New",monospace}
+  #xhsCard.tpl-coffee .article-body pre{background:#fff;border:0;padding:var(--s12) var(--s16) var(--s16);margin:0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:Menlo,Monaco,Consolas,"Courier New",monospace}
   #xhsCard.tpl-coffee .article-body pre code{background:transparent;border:0;padding:0}
-  #xhsCard.tpl-coffee .article-body ul,#xhsCard.tpl-coffee .article-body ol{padding-left:24px;margin:0 0 18px}
-  #xhsCard.tpl-coffee .article-body li{margin:0 0 8px}
-  #xhsCard.tpl-coffee .article-body img{display:block;width:100%;height:auto;margin:1.5em 0;border:0;border-radius:4px;padding:0;background:transparent;box-shadow:var(--coffee-image-shadow,rgba(198,223,213,.3)) 0 2px 4px;box-sizing:border-box}
-  #xhsCard.tpl-coffee .coffee-footer{display:flex;align-items:center;justify-content:center;border-top:1px solid #dedbd1;padding:14px 48px 16px;font-size:13px;line-height:1.35;color:#444039}
+  #xhsCard.tpl-coffee .article-body ul,#xhsCard.tpl-coffee .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
+  #xhsCard.tpl-coffee .coffee-footer{display:flex;align-items:center;justify-content:center;border-top:1px solid #dedbd1;padding:var(--s12) var(--s48) var(--s16);font-size:13px;line-height:1.35;color:#444039}
   #xhsCard.tpl-coffee .coffee-footer strong{font-weight:700;color:#171512}
   #xhsCard.tpl-coffee .article-end{height:0}
 
   /* 信笺系列：纸张材质与留白服务于长文阅读，所有内容仍来自 Markdown。 */
-  .letter-swatches{display:none;align-items:center;gap:6px}
+  .letter-swatches{display:none;align-items:center;gap:var(--s4)}
   .letter-swatches.on{display:flex}
   .letter-swatch{width:18px;height:18px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:0;background:var(--swatch);cursor:pointer}
   .letter-swatch.on{outline:2px solid var(--text);outline-offset:2px}
-  .letter-fonts{display:none;align-items:center;gap:2px;border:1px solid var(--line)}
+  .letter-fonts{display:none;align-items:center;gap:var(--s4);border:1px solid var(--line)}
   .letter-fonts.on{display:flex}
-  .letter-font{font:inherit;font-size:12px;padding:5px 8px;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;line-height:1}
+  .letter-font{font:inherit;font-size:12px;padding:var(--s4) var(--s8);border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;line-height:1}
   .letter-font:first-child{border-left:0}
   .letter-font.on{background:var(--text);color:var(--surface)}
-  #xhsCard.tpl-tea{--tea-paper:#ebe7dc;--tea-ink:#2e2c28;--tea-line:#bdb7aa;--tea-outer:#050505;background:var(--tea-outer);padding:48px 24px;border:0;color:var(--tea-ink);font-family:Georgia,"Songti SC","STSong",serif;display:flex;flex-direction:column}
-  #xhsCard.tpl-tea .letter-sheet{position:relative;min-height:790px;padding:48px 30px 24px;background-color:var(--tea-paper);background-image:radial-gradient(rgba(62,55,46,.15) .7px,transparent .8px);background-size:13px 13px;box-sizing:border-box;display:flex;flex-direction:column;flex:1}
-  #xhsCard.tpl-tea .letter-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:18px;border-bottom:1px solid var(--tea-line);padding-bottom:17px}
-  #xhsCard.tpl-tea .letter-index{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:20px}
+  #xhsCard.tpl-tea{--tea-paper:#ebe7dc;--tea-ink:#2e2c28;--tea-line:#bdb7aa;--tea-outer:#050505;background:var(--tea-outer);padding:var(--s48) var(--s24);border:0;color:var(--tea-ink);font-family:Georgia,"Songti SC","STSong",serif;display:flex;flex-direction:column}
+  #xhsCard.tpl-tea .letter-sheet{position:relative;min-height:calc(797px - 2 * var(--s48));padding:var(--s48) var(--s32) var(--s24);background-color:var(--tea-paper);background-image:radial-gradient(rgba(62,55,46,.15) .7px,transparent .8px);background-size:13px 13px;box-sizing:border-box;display:flex;flex-direction:column;flex:1}
+  #xhsCard.tpl-tea .letter-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--s16);border-bottom:1px solid var(--tea-line);padding-bottom:var(--s16)}
+  #xhsCard.tpl-tea .letter-index{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:var(--s16)}
   #xhsCard.tpl-tea .letter-title{margin:0;max-width:none;font-size:33px;font-weight:600;line-height:1.18;letter-spacing:0;word-break:normal;overflow-wrap:normal;text-wrap:pretty}
   #xhsCard.tpl-tea .letter-date{font-size:12px;line-height:1.4;white-space:nowrap}
-  #xhsCard.tpl-tea .article-body{padding:17px 0 0;font-size:17px;line-height:1.75;word-break:break-word}
-  #xhsCard.tpl-tea .article-body p{margin:0 0 19px}
-  #xhsCard.tpl-tea .article-body h1{font-size:25px;margin:28px 0 14px;line-height:1.2}
-  #xhsCard.tpl-tea .article-body h2{font-size:20px;margin:34px 0 14px;line-height:1.25}
-  #xhsCard.tpl-tea .article-body h3{font-size:17px;margin:26px 0 10px;line-height:1.3}
+  #xhsCard.tpl-tea .article-body{padding:var(--s16) 0 0;font-size:17px;line-height:1.75;word-break:break-word}
+  #xhsCard.tpl-tea .article-body h1{font-size:25px;line-height:1.2}
+  #xhsCard.tpl-tea .article-body h2{font-size:20px;line-height:1.25}
+  #xhsCard.tpl-tea .article-body h3{font-size:17px;line-height:1.3}
   #xhsCard.tpl-tea .article-body strong{font-weight:700}
   #xhsCard.tpl-tea .article-body mark{background:transparent;color:inherit;padding:0;border-bottom:2px solid currentColor}
-  #xhsCard.tpl-tea .article-body blockquote{margin:0 0 20px;padding:2px 0 2px 14px;border-left:1px solid var(--tea-line);color:inherit}
+  #xhsCard.tpl-tea .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) 0 var(--s4) var(--s12);border-left:1px solid var(--tea-line);color:inherit}
   #xhsCard.tpl-tea .article-body blockquote p{margin:0}
-  #xhsCard.tpl-tea .article-body code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.24);padding:2px 4px}
-  #xhsCard.tpl-tea .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 20px;padding:13px;background:rgba(255,255,255,.24);border:1px solid var(--tea-line)}
+  #xhsCard.tpl-tea .article-body code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.24);padding:var(--s4)}
+  #xhsCard.tpl-tea .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 var(--s24);padding:var(--s12);background:rgba(255,255,255,.24);border:1px solid var(--tea-line)}
   #xhsCard.tpl-tea .article-body pre code{background:transparent;padding:0}
-  #xhsCard.tpl-tea .article-body ul,#xhsCard.tpl-tea .article-body ol{padding-left:22px;margin:0 0 20px}
-  #xhsCard.tpl-tea .article-body li{margin:0 0 7px}
-  #xhsCard.tpl-tea .article-body img{display:block;width:100%;height:auto;margin:20px 0;border:1px solid var(--tea-line);padding:5px;box-sizing:border-box}
-  #xhsCard.tpl-tea .letter-foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--tea-line);text-align:center;font-size:11px;font-style:normal;color:var(--tea-ink)}
+  #xhsCard.tpl-tea .article-body ul,#xhsCard.tpl-tea .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
+  #xhsCard.tpl-tea .letter-foot{margin-top:auto;padding-top:var(--s12);border-top:1px dashed var(--tea-line);text-align:center;font-size:11px;font-style:normal;color:var(--tea-ink)}
   #xhsCard.tpl-tea .letter-foot strong{font-weight:700}
   #xhsCard.tpl-tea .article-end{height:0}
   #xhsCard.tpl-tea.tea-kaiti{font-family:"Kaiti SC","STKaiti","KaiTi","BiauKai",serif}
@@ -272,85 +274,76 @@
   #xhsCard.tpl-tea.tea-kaiti .article-body h1{font-size:29px;font-weight:600}
   #xhsCard.tpl-tea.tea-kaiti .article-body h2{font-size:24px;font-weight:600}
 
-  #xhsCard.tpl-walnut{background:#675548;padding:46px 24px;border:0;color:#29231e;font-family:Georgia,"Songti SC","STSong",serif;display:flex;flex-direction:column}
-  #xhsCard.tpl-walnut .walnut-sheet{min-height:820px;padding:48px 38px;background:#efeee5;box-sizing:border-box;display:flex;flex-direction:column;flex:1}
+  #xhsCard.tpl-walnut{background:#675548;padding:var(--s48) var(--s24);border:0;color:#29231e;font-family:Georgia,"Songti SC","STSong",serif;display:flex;flex-direction:column}
+  #xhsCard.tpl-walnut .walnut-sheet{min-height:calc(797px - 2 * var(--s48));padding:var(--s48) var(--s32);background:#efeee5;box-sizing:border-box;display:flex;flex-direction:column;flex:1}
   #xhsCard.tpl-walnut .walnut-date{display:block;text-align:right;font-size:13px;font-weight:700;line-height:1.3}
-  #xhsCard.tpl-walnut .walnut-title{margin:0 0 36px;font-size:36px;line-height:1.12;font-weight:700;overflow-wrap:anywhere}
-  #xhsCard.tpl-walnut .walnut-title span{display:block;margin-top:24px;font-size:21px;font-weight:600}
-  #xhsCard.tpl-walnut .article-body{padding-left:72px;font-size:17px;line-height:1.72;word-break:break-word}
-  #xhsCard.tpl-walnut .article-body p{margin:0 0 20px}
-  #xhsCard.tpl-walnut .article-body h1{font-size:26px;line-height:1.2;margin:30px 0 15px}
-  #xhsCard.tpl-walnut .article-body h2{font-size:20px;line-height:1.25;margin:34px 0 14px}
-  #xhsCard.tpl-walnut .article-body h3{font-size:17px;line-height:1.3;margin:25px 0 10px}
+  #xhsCard.tpl-walnut .walnut-title{margin:0 0 var(--s32);font-size:36px;line-height:1.12;font-weight:700;overflow-wrap:anywhere}
+  #xhsCard.tpl-walnut .walnut-title span{display:block;margin-top:var(--s24);font-size:21px;font-weight:600}
+  #xhsCard.tpl-walnut .article-body{padding-left:var(--s64);font-size:17px;line-height:1.72;word-break:break-word}
+  #xhsCard.tpl-walnut .article-body h1{font-size:26px;line-height:1.2}
+  #xhsCard.tpl-walnut .article-body h2{font-size:20px;line-height:1.25}
+  #xhsCard.tpl-walnut .article-body h3{font-size:17px;line-height:1.3}
   #xhsCard.tpl-walnut .article-body strong{font-weight:700}
   #xhsCard.tpl-walnut .article-body mark{background:transparent;padding:0;border-bottom:2px solid #8b745d}
-  #xhsCard.tpl-walnut .article-body blockquote{margin:0 0 20px;padding:2px 0 2px 14px;border-left:1px solid #8b745d;color:#575049}
+  #xhsCard.tpl-walnut .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) 0 var(--s4) var(--s12);border-left:1px solid #8b745d;color:#575049}
   #xhsCard.tpl-walnut .article-body blockquote p{margin:0}
-  #xhsCard.tpl-walnut .article-body code{font-family:var(--mono);font-size:13px;background:#e4e1d7;padding:2px 4px}
-  #xhsCard.tpl-walnut .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 20px;padding:13px;background:#e4e1d7;border:1px solid #cbc5b8}
+  #xhsCard.tpl-walnut .article-body code{font-family:var(--mono);font-size:13px;background:#e4e1d7;padding:var(--s4)}
+  #xhsCard.tpl-walnut .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 var(--s24);padding:var(--s12);background:#e4e1d7;border:1px solid #cbc5b8}
   #xhsCard.tpl-walnut .article-body pre code{background:transparent;padding:0}
-  #xhsCard.tpl-walnut .article-body ul,#xhsCard.tpl-walnut .article-body ol{padding-left:22px;margin:0 0 20px}
-  #xhsCard.tpl-walnut .article-body li{margin:0 0 7px}
-  #xhsCard.tpl-walnut .article-body img{display:block;width:100%;height:auto;margin:20px 0;border:1px solid #cbc5b8;padding:5px;box-sizing:border-box}
-  #xhsCard.tpl-walnut .walnut-foot{margin-top:auto;padding-top:14px;border-top:1px dashed #cbc5b8;font-size:12px;color:#675548;text-align:center}
+  #xhsCard.tpl-walnut .article-body ul,#xhsCard.tpl-walnut .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
+  #xhsCard.tpl-walnut .walnut-foot{margin-top:auto;padding-top:var(--s12);border-top:1px dashed #cbc5b8;font-size:12px;color:#675548;text-align:center}
   #xhsCard.tpl-walnut .walnut-foot strong{font-weight:700}
   #xhsCard.tpl-walnut .article-end{height:0}
 
-  #xhsCard.tpl-rewild{background-color:#e8e4da;background-image:radial-gradient(rgba(87,73,49,.11) .8px,transparent .9px);background-size:14px 14px;border:0;color:#51452e;padding:52px 24px 12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-  #xhsCard.tpl-rewild .rewild-head{text-align:left;border-bottom:1px solid rgba(81,69,46,.24);padding:0 4px 28px}
+  #xhsCard.tpl-rewild{background-color:#e8e4da;background-image:radial-gradient(rgba(87,73,49,.11) .8px,transparent .9px);background-size:14px 14px;border:0;color:#51452e;padding:var(--s48) var(--s24) var(--s12);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+  #xhsCard.tpl-rewild .rewild-head{text-align:left;border-bottom:1px solid rgba(81,69,46,.24);padding:0 var(--s4) var(--s24)}
   #xhsCard.tpl-rewild .rewild-title{margin:0;font-size:38px;line-height:1.14;font-weight:800;letter-spacing:0;overflow-wrap:anywhere}
-  #xhsCard.tpl-rewild .rewild-subtitle{margin:24px 0 0;font-size:19px;line-height:1.15;font-weight:700;color:#998f7c;letter-spacing:.04em}
-  #xhsCard.tpl-rewild .article-body{counter-reset:rewild-section;padding-top:40px;font-size:17px;line-height:1.82;word-break:break-word}
-  #xhsCard.tpl-rewild .article-body p{margin:0 0 22px}
-  #xhsCard.tpl-rewild .article-body h1{font-size:27px;line-height:1.2;margin:32px 0 15px}
-  #xhsCard.tpl-rewild .article-body h2{counter-increment:rewild-section;position:relative;padding-left:42px;font-size:23px;line-height:1.25;margin:38px 0 15px;font-weight:800}
+  #xhsCard.tpl-rewild .rewild-subtitle{margin:var(--s24) 0 0;font-size:19px;line-height:1.15;font-weight:700;color:#998f7c;letter-spacing:.04em}
+  #xhsCard.tpl-rewild .article-body{counter-reset:rewild-section;padding-top:var(--s32);font-size:17px;line-height:1.82;word-break:break-word}
+  #xhsCard.tpl-rewild .article-body h1{font-size:27px;line-height:1.2}
+  #xhsCard.tpl-rewild .article-body h2{counter-increment:rewild-section;position:relative;padding-left:var(--s48);font-size:23px;line-height:1.25;font-weight:800}
   #xhsCard.tpl-rewild .article-body h2::before{content:counter(rewild-section);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#66532d;color:#f4f1e8;font-size:15px;line-height:28px;text-align:center}
-  #xhsCard.tpl-rewild .article-body h3{font-size:18px;line-height:1.3;margin:28px 0 12px;font-weight:800}
+  #xhsCard.tpl-rewild .article-body h3{font-size:18px;line-height:1.3;font-weight:800}
   #xhsCard.tpl-rewild .article-body strong{font-weight:800;border-bottom:2px solid #8d7b57}
   #xhsCard.tpl-rewild .article-body mark{background:transparent;padding:0;border-bottom:2px solid #8d7b57}
-  #xhsCard.tpl-rewild .article-body blockquote{margin:0 0 22px;padding:3px 0 3px 15px;border-left:2px solid #8d7b57;color:#766b5a}
+  #xhsCard.tpl-rewild .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) 0 var(--s4) var(--s16);border-left:2px solid #8d7b57;color:#766b5a}
   #xhsCard.tpl-rewild .article-body blockquote p{margin:0}
-  #xhsCard.tpl-rewild .article-body code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.28);padding:2px 4px}
-  #xhsCard.tpl-rewild .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 22px;padding:13px;background:rgba(255,255,255,.28);border:1px solid rgba(81,69,46,.22)}
+  #xhsCard.tpl-rewild .article-body code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.28);padding:var(--s4)}
+  #xhsCard.tpl-rewild .article-body pre{font-family:var(--mono);font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0 0 var(--s24);padding:var(--s12);background:rgba(255,255,255,.28);border:1px solid rgba(81,69,46,.22)}
   #xhsCard.tpl-rewild .article-body pre code{background:transparent;padding:0}
-  #xhsCard.tpl-rewild .article-body ul,#xhsCard.tpl-rewild .article-body ol{padding-left:24px;margin:0 0 22px}
-  #xhsCard.tpl-rewild .article-body li{margin:0 0 8px}
-  #xhsCard.tpl-rewild .article-body img{display:block;width:100%;height:auto;margin:22px 0;border:1px solid rgba(81,69,46,.22);padding:5px;box-sizing:border-box}
-  #xhsCard.tpl-rewild .rewild-foot{margin-top:24px;padding-top:10px;border-top:1px solid rgba(81,69,46,.24);font-size:12px;letter-spacing:.04em;color:#827966;text-align:center}
+  #xhsCard.tpl-rewild .article-body ul,#xhsCard.tpl-rewild .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
+  #xhsCard.tpl-rewild .rewild-foot{margin-top:var(--s24);padding-top:var(--s8);border-top:1px solid rgba(81,69,46,.24);font-size:12px;letter-spacing:.04em;color:#827966;text-align:center}
   #xhsCard.tpl-rewild .rewild-foot strong{font-weight:800}
   #xhsCard.tpl-rewild .article-end{height:0}
 
   /* 彩色卡：高明度纯色承托一张可切页的宋体小票，保留 Kami 的克制层级。 */
-  .ticket-swatches{display:none;align-items:center;gap:6px}
+  .ticket-swatches{display:none;align-items:center;gap:var(--s4)}
   .ticket-swatches.on{display:flex}
   .ticket-swatch{width:18px;height:18px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:2px;background:var(--swatch);cursor:pointer}
   .ticket-swatch.on{outline:2px solid var(--text);outline-offset:2px}
-  .fit-toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer}
+  .fit-toggle{display:inline-flex;align-items:center;gap:var(--s4);font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer}
   .fit-toggle input{width:14px;height:14px;margin:0;accent-color:var(--accent)}
-  #xhsCard.single-card{height:797px;overflow:hidden;box-sizing:border-box}
+  #xhsCard.single-card{min-height:797px;box-sizing:border-box}
   #xhsCard.single-card.tpl-tea .letter-sheet,#xhsCard.single-card.tpl-walnut .walnut-sheet{min-height:0}
-  #xhsCard.tpl-ticket{--ticket-wallpaper:#ffd72e;background:var(--ticket-wallpaper);color:#3d3d3a;padding:32px 20px;box-sizing:border-box;font-family:Charter,Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+  #xhsCard.tpl-ticket{--ticket-wallpaper:#ffd72e;background:var(--ticket-wallpaper);color:#3d3d3a;padding:var(--s32) var(--s24);box-sizing:border-box;font-family:Charter,Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
   #xhsCard.tpl-ticket .article-end{height:0}
-  #xhsCard.tpl-ticket .ticket-paper{position:relative;background:#fffdf8;padding:30px 29px 0;box-sizing:border-box;min-height:720px;filter:drop-shadow(0 12px 18px rgba(38,32,68,.14));border-bottom:1px solid rgba(61,61,58,.14)}
+  #xhsCard.tpl-ticket .ticket-paper{position:relative;background:#fffdf8;padding:var(--s32) var(--s32) 0;box-sizing:border-box;min-height:720px;filter:drop-shadow(0 12px 18px rgba(38,32,68,.14));border-bottom:1px solid rgba(61,61,58,.14)}
   #xhsCard.tpl-ticket .ticket-title{margin:0;font-size:38px;font-weight:700;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere}
-  #xhsCard.tpl-ticket .ticket-author{margin:30px 0 22px;font-size:20px;line-height:1.4;color:#6f6e69}
-  #xhsCard.tpl-ticket .ticket-divider{height:1px;background:#d9d7cf;margin:0 0 32px}
+  #xhsCard.tpl-ticket .ticket-author{margin:var(--s32) 0 var(--s24);font-size:20px;line-height:1.4;color:#6f6e69}
+  #xhsCard.tpl-ticket .ticket-divider{height:1px;background:#d9d7cf;margin:0 0 var(--s32)}
   #xhsCard.tpl-ticket .article-body{font-size:18px;line-height:1.72;word-break:break-word}
-  #xhsCard.tpl-ticket .article-body p{margin:0 0 20px}
-  #xhsCard.tpl-ticket .article-body h1{font-size:28px;line-height:1.25;margin:34px 0 14px}
-  #xhsCard.tpl-ticket .article-body h2{font-size:22px;line-height:1.3;margin:34px 0 15px;padding-top:16px;border-top:1px dashed #b9b6ad}
-  #xhsCard.tpl-ticket .article-body h3{font-size:19px;line-height:1.35;margin:28px 0 12px}
+  #xhsCard.tpl-ticket .article-body h1{font-size:28px;line-height:1.25}
+  #xhsCard.tpl-ticket .article-body h2{font-size:22px;line-height:1.3;padding-top:var(--s16);border-top:1px dashed #b9b6ad}
+  #xhsCard.tpl-ticket .article-body h3{font-size:19px;line-height:1.35}
   #xhsCard.tpl-ticket .article-body strong{font-weight:700}
-  #xhsCard.tpl-ticket .article-body mark{background:transparent;color:#3d3d3a;padding:0 1px;border-bottom:2px solid rgba(75,191,151,.65)}
-  #xhsCard.tpl-ticket .article-body blockquote{margin:0 0 20px;padding:4px 0 4px 15px;border-left:2px solid #8d8b83;color:#5c5b56}
+  #xhsCard.tpl-ticket .article-body mark{background:transparent;color:#3d3d3a;padding:0 var(--s4);border-bottom:2px solid rgba(75,191,151,.65)}
+  #xhsCard.tpl-ticket .article-body blockquote{margin:0 0 var(--s24);padding:var(--s4) 0 var(--s4) var(--s16);border-left:2px solid #8d8b83;color:#5c5b56}
   #xhsCard.tpl-ticket .article-body blockquote p{margin:0}
-  #xhsCard.tpl-ticket .article-body code{background:#f4f1e8;padding:2px 5px;font-size:14px;font-family:var(--mono);color:#3d3d3a}
-  #xhsCard.tpl-ticket .article-body pre{background:#f4f1e8;padding:14px;margin:0 0 20px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono)}
+  #xhsCard.tpl-ticket .article-body code{background:#f4f1e8;padding:var(--s4);font-size:14px;font-family:var(--mono);color:#3d3d3a}
+  #xhsCard.tpl-ticket .article-body pre{background:#f4f1e8;padding:var(--s12);margin:0 0 var(--s24);font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--mono)}
   #xhsCard.tpl-ticket .article-body pre code{background:transparent;padding:0}
-  #xhsCard.tpl-ticket .article-body ul,#xhsCard.tpl-ticket .article-body ol{padding-left:24px;margin:0 0 20px}
-  #xhsCard.tpl-ticket .article-body li{margin:0 0 8px}
-  #xhsCard.tpl-ticket .article-body img{display:block;width:100%;height:auto;margin:20px 0;border:1px dashed #aaa79d;padding:7px;box-sizing:border-box}
-  #xhsCard.tpl-ticket .ticket-footer{margin-top:32px;padding:14px 0 16px;border-top:1px solid #d9d7cf;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.4;color:#6f6e69}
+  #xhsCard.tpl-ticket .article-body ul,#xhsCard.tpl-ticket .article-body ol{padding-left:var(--s24);margin:0 0 var(--s24)}
+  #xhsCard.tpl-ticket .ticket-footer{margin-top:var(--s32);padding:var(--s12) 0 var(--s16);border-top:1px solid #d9d7cf;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.4;color:#6f6e69}
   #xhsCard.tpl-ticket .ticket-footer strong{font-weight:700;color:#3d3d3a}
 
   #drop{position:fixed;inset:0;background:color-mix(in srgb,var(--accent) 8%,transparent);border:2px dashed var(--accent);display:none;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;color:var(--accent);z-index:50}
@@ -358,6 +351,9 @@
   @media (max-width:760px){
     .steps{grid-template-columns:1fr}.step{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
     .step:first-child{border-top:0;margin-top:0;padding-top:0}
+    nav{padding:0 var(--s8)}.brand{margin-right:var(--s4)}.nav-link{display:none}
+    .tab{white-space:nowrap;padding:var(--s8)}
+    .toolbar{max-height:32vh;overflow:auto}
     .split{flex-direction:column}.pane+.pane{border-left:0;border-top:1px solid var(--line)}
     .hero{padding:56px 20px 44px}
   }
@@ -461,9 +457,16 @@
   </div>
   <div id="status">拖入笔记所在文件夹（含图片），图片会自动内嵌；或直接在左侧粘贴 markdown。</div>
   <div class="split">
-    <div class="pane"><div class="cap">markdown 源码（支持 ![[图片]]、![](图片)、==高亮==）</div>
+    <div class="pane"><div class="cap">markdown 源码（支持 ![[图片|320]]、![](图片)、==高亮==）</div>
       <textarea id="editor" spellcheck="false" placeholder="在这里粘贴 Obsidian 笔记正文…"></textarea></div>
     <div class="pane"><div class="cap" id="prevCap">预览：复制这块到公众号</div>
+      <div id="imageTools" hidden>
+        <label for="imageWidth">图片宽度</label>
+        <input id="imageWidth" type="range" min="10" max="100" step="1">
+        <output for="imageWidth" id="widthValue"></output>
+        <button type="button" class="tb-btn" id="imageReset">重置</button>
+        <button type="button" class="tb-btn" id="imageDone">完成</button>
+      </div>
       <div class="previewWrap">
         <div id="gzhPreview"></div>
         <div id="xhsStage" style="display:none"><div id="xhsCard" class="tpl-min"></div></div>
@@ -576,20 +579,74 @@ mdpick.addEventListener('change',async e=>{const i=e.target.value;if(i==='')retu
 const fileToDataURL=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
 // 找不到图时用占位图（自带模板 img 样式，能看出各套版的图框），而非红字提示
 const IMG_PLACEHOLDER='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#eae9e4"/><text x="480" y="292" font-size="36" fill="#a9a89e" text-anchor="middle" font-family="PingFang SC,sans-serif">图片占位</text></svg>');
-async function resolveImages(md){
-  const refs=[];
-  md.replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g,(m,p)=>{refs.push([m,p]);return m;});
-  md.replace(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,(m,p)=>{refs.push([m,p]);return m;});
-  for(const[raw,ref] of refs){
-    const r=ref.trim();
-    if(/^(data:|https?:|file:)/i.test(r)){md=md.split(raw).join(`<img src="${r}" alt="">`);continue;}
-    const f=imageIndex[norm(r.split('/').pop().split('\\').pop())];
-    md=md.split(raw).join(`<img src="${f?await fileToDataURL(f):IMG_PLACEHOLDER}" alt="">`);
+const imageRef=/!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+const sizeSuffix=/(?:^|\|)(\d+%?)(?:x\d+)?$/;
+async function mdToHtml(src,breaks=false,offset=0,bannerIndex=-1){
+  const images=[];
+  let md='',last=0;
+  for(const m of src.matchAll(imageRef)){
+    if(m.index===bannerIndex){md+=src.slice(last,m.index);last=m.index+m[0].length;continue;}
+    const [raw,wiki,option,alt,url]=m,ref=(wiki||url).trim();
+    const size=(wiki?option:alt)?.match(sizeSuffix)?.[1];
+    const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];
+    const img=document.createElement('img');
+    img.src=/^(data:|https?:|file:)/i.test(ref)?ref:f?await fileToDataURL(f):IMG_PLACEHOLDER;
+    img.alt=(alt||'').replace(sizeSuffix,'');
+    if(parseInt(size)>0)img.style.width=size.endsWith('%')?Math.min(100,parseInt(size))+'%':size+'px';
+    img.dataset.start=offset+m.index;
+    img.dataset.end=offset+m.index+raw.length;
+    // 先让 Markdown 解析段落和换行，避免整行 img 被当成 HTML 块，或高亮语法匹配到 base64。
+    md+=src.slice(last,m.index)+'<span data-image="'+images.length+'"></span>';
+    images.push(img.outerHTML);
+    last=m.index+raw.length;
   }
-  return md;
+  md=(md+src.slice(last)).replace(/==([^=]+)==/g,'<mark>$1</mark>');
+  return marked.parse(md,{breaks}).replace(/<span data-image="(\d+)"><\/span>/g,(raw,i)=>images[i]??raw);
 }
-async function mdToHtml(src){let md=(src||'').replace(/==([^=]+)==/g,'<mark>$1</mark>');md=await resolveImages(md);return marked.parse(md,{breaks:false,mangle:false,headerIds:false});}
 
+const imageTools=$('#imageTools'),imageWidth=$('#imageWidth'),widthValue=$('#widthValue');
+let selectedImage;
+function closeImageTools(){imageTools.hidden=true;selectedImage=null;}
+$('.previewWrap').addEventListener('click',e=>{
+  if(renderTimer||!e.target.matches('img[data-start]')){closeImageTools();return;}
+  e.preventDefault();
+  selectedImage=e.target;
+  imageTools.hidden=false;
+  const width=selectedImage.style.width;
+  const percent=()=>Math.round(100*selectedImage.offsetWidth/selectedImage.parentElement.clientWidth);
+  const current=percent();
+  selectedImage.style.width='100%';
+  imageWidth.max=Math.max(1,Math.min(100,percent()));
+  imageWidth.min=Math.min(10,+imageWidth.max);
+  selectedImage.style.width=width;
+  imageWidth.value=current;
+  widthValue.value=imageWidth.value+'%';
+  if(+imageWidth.max<100)setStatus('为完整放入一页，这张图片的最大宽度为 '+imageWidth.max+'%。');
+});
+imageWidth.addEventListener('input',()=>{
+  renderVersion++;
+  selectedImage.style.width=widthValue.value=imageWidth.value+'%';
+  if(mode==='xhs')drawCutlines();
+});
+function saveImageWidth(size){
+  const start=+selectedImage.dataset.start,end=+selectedImage.dataset.end,raw=editor.value.slice(start,end);
+  const close=raw.startsWith('![[')?raw.indexOf(']]'):raw.indexOf('](');
+  const label=raw.slice(0,2)+raw.slice(2,close).replace(sizeSuffix,'');
+  const updated=label+(size?'|'+size:'')+raw.slice(close);
+  editor.setRangeText(updated,start,end,'preserve');
+  // 仅移动后续引用的位置，调节滑块时保持预览滚动位置和键盘焦点。
+  const delta=updated.length-raw.length;
+  selectedImage.dataset.end=end+delta;
+  for(const img of (mode==='xhs'?xhsCard:gzhPreview).querySelectorAll('img[data-start]')){
+    if(+img.dataset.start<end)continue;
+    img.dataset.start=+img.dataset.start+delta;
+    img.dataset.end=+img.dataset.end+delta;
+  }
+  if(!size)render();
+}
+imageWidth.addEventListener('change',()=>saveImageWidth(imageWidth.value+'%'));
+$('#imageReset').addEventListener('click',()=>saveImageWidth(''));
+$('#imageDone').addEventListener('click',closeImageTools);
 // 公众号
 function replaceComposites(root,t){
   if(!t.composites)return;
@@ -601,21 +658,58 @@ function replaceComposites(root,t){
 function applyTheme(root,t){root.removeAttribute('style');
   for(const[k,v] of Object.entries(t.container))root.style.setProperty(k,v);
   for(const[sel,st] of Object.entries(t.rules))root.querySelectorAll(sel).forEach(el=>{for(const[k,v] of Object.entries(st))el.style.setProperty(k,v);});}
-async function renderGzh(){
-  const t=activeGzhTheme();
-  gzhPreview.innerHTML=await mdToHtml(editor.value);
+const space=n=>getComputedStyle(document.documentElement).getPropertyValue('--s'+n).trim();
+async function renderGzh(version){
+  const t=activeGzhTheme(),html=await mdToHtml(editor.value,true);
+  if(version!==renderVersion)return;
+  gzhPreview.innerHTML=html;
   replaceComposites(gzhPreview,t);applyTheme(gzhPreview,t);
-  if(t.footer) gzhPreview.insertAdjacentHTML('beforeend',t.footer);   // 追加底部三连卡（如有）
-  // 顶部/底部留白与小红书极简风一致（38px）；首元素去掉 margin-top，避免 margin 塌陷/叠加
-  gzhPreview.style.paddingTop=t.edgePaddingTop??'38px';gzhPreview.style.paddingBottom=t.edgePaddingBottom??'40px';
+  // 复制时保留段落自身的行高和段距，避免依赖外层继承或相邻 margin 合并。
+  Object.assign(gzhPreview.style,{boxSizing:'border-box',padding:space(24)+' '+space(16),overflowWrap:'anywhere'});
+  for(const el of gzhPreview.querySelectorAll('p,li')){
+    const nested=el.closest('li,blockquote');
+    Object.assign(el.style,{fontSize:'16px',lineHeight:'1.75',whiteSpace:'normal',margin:'0',
+      paddingBottom:nested?(el.nextElementSibling?space(8):'0'):space(16)});
+  }
+  for(const img of gzhPreview.querySelectorAll('img')){
+    // 块级图片自身会换行，避免和 Markdown 的 br 叠出空行。
+    if(img.previousSibling?.nodeName==='BR')img.previousSibling.remove();
+    if(img.nextSibling?.nodeName==='BR')img.nextSibling.remove();
+    Object.assign(img.style,{boxSizing:'border-box',height:'auto',border:'1px solid rgba(60,60,60,.22)',
+      borderRadius:space(12),margin:img.parentElement.childNodes.length===1?'0 auto':space(8)+' auto'});
+  }
+  if(t.footer)gzhPreview.insertAdjacentHTML('beforeend',t.footer);
   const first=gzhPreview.firstElementChild;if(first)first.style.marginTop='0';
 }
 
+function wechatHtml(node){
+  const article=document.createElement('section');
+  article.style.cssText=node.style.cssText;
+  article.style.padding='0';
+  article.innerHTML=node.innerHTML;
+  article.querySelectorAll('img').forEach(img=>{delete img.dataset.start;delete img.dataset.end;});
+  article.querySelectorAll('mark').forEach(mark=>{
+    const span=document.createElement('span');
+    span.style.cssText=mark.style.cssText;
+    span.append(...mark.childNodes);mark.replaceWith(span);
+  });
+  return article.outerHTML;
+}
 async function copyRich(node){
-  const html=node.outerHTML;
-  try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([node.textContent],{type:'text/plain'})})]);return true;}}catch(e){}
-  const r=document.createRange();r.selectNode(node);const s=getSelection();s.removeAllRanges();s.addRange(r);
-  const ok=document.execCommand('copy');s.removeAllRanges();return ok;
+  const html=wechatHtml(node),plain=node.innerText;
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+      return true;
+    }
+  }catch(e){}
+  const onCopy=e=>{
+    e.preventDefault();
+    e.clipboardData.setData('text/html',html);
+    e.clipboardData.setData('text/plain',plain);
+  };
+  document.addEventListener('copy',onCopy);
+  try{return document.execCommand('copy');}finally{document.removeEventListener('copy',onCopy);}
 }
 function flashBtn(btn,txt,ok){
   if(!btn._orig)btn._orig=btn.textContent;
@@ -623,10 +717,11 @@ function flashBtn(btn,txt,ok){
   clearTimeout(btn._ft);btn._ft=setTimeout(()=>{btn.textContent=btn._orig;btn.classList.remove('ok','err');},1800);
 }
 $('#copy').addEventListener('click',async()=>{
-  if(!gzhPreview.textContent.trim()){setStatus('还没内容可复制。');return;}
+  await flushRender();
+  if(!gzhPreview.textContent.trim()&&!gzhPreview.querySelector('img')){setStatus('还没内容可复制。');return;}
   const ok=await copyRich(gzhPreview);
   flashBtn($('#copy'),ok?'✅ 已复制！':'复制失败',ok);
-  setStatus(ok?'✅ 已复制（含完整样式）→ 公众号正文区 Cmd+V（图自动传素材库）':'复制失败，手动选中右侧预览再 Cmd+C。');
+  setStatus(ok?'✅ 已复制，请在公众号正文区粘贴。':'复制失败，手动选中右侧预览再 Cmd+C。');
 });
 
 // ============ 小红书：极简风 / X长文 + 3:4 自动切页 ============
@@ -678,12 +773,10 @@ function xhsDocument(md){
   return {title:frontmatter.title||selectedMarkdownTitle()||firstHeading,body};
 }
 function decorateMorandiCode(root){root.querySelectorAll('pre').forEach(pre=>{const frame=document.createElement('section'),head=document.createElement('span');frame.className='morandi-code';head.className='morandi-code-head';head.textContent='●';pre.replaceWith(frame);frame.append(head,pre);});}
-const firstImgRe=/(!\[\[([^\]|]+)(?:\|[^\]]*)?\]\])|(!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\))/;
 
-async function renderXhs(){
+async function renderXhs(version){
   const tpl=xhsTpl.value, isX=tpl==='X长文', isCoffee=tpl==='莫兰迪', isTicket=tpl==='渐变票据', isTea=tpl==='茶笺', isWalnut=tpl==='胡桃木信笺', isRewild=tpl==='放生计划', isStationery=isTea||isWalnut||isRewild;
   xhsCard.className=isX?'tpl-x':isCoffee?'tpl-coffee':isTicket?'tpl-ticket':isTea?'tpl-tea':isWalnut?'tpl-walnut':isRewild?'tpl-rewild':'tpl-min';
-  xhsCard.style.removeProperty('height');
   xhsCard.classList.toggle('tea-kaiti',isTea&&teaFont==='kaiti');
   if(isCoffee){xhsCard.style.setProperty('--coffee-accent',NOTE_PALETTES[coffeeColor]);xhsCard.style.setProperty('--coffee-image-shadow',hexWithAlpha(NOTE_PALETTES[coffeeColor],.32));}else{['--coffee-accent','--coffee-image-shadow'].forEach(p=>xhsCard.style.removeProperty(p));}
   if(isTicket)xhsCard.style.setProperty('--ticket-wallpaper',TICKET_WALLPAPERS[ticketWallpaper].value);else xhsCard.style.removeProperty('--ticket-wallpaper');
@@ -695,12 +788,13 @@ async function renderXhs(){
   const nm=xhsName.value.trim()||'作者';
   let md=editor.value.replace(/^\s+/,''), title='', body=md;
   if(isX||isCoffee||isTicket||isStationery){const doc=xhsDocument(md);title=doc.title;body=doc.body;}
-  let inner;
+  const offset=editor.value.length-body.length;
+  let inner,bannerIndex=-1;
   if(isX){
     const hd=xhsHandle.value.trim()||'@id';
     // banner 仅 X长文：上传优先，否则文中第一张图（从正文移除），都没有则占位框
     let bUrl=bannerUrl;
-    if(!bUrl){const m=body.match(firstImgRe);if(m){const ref=(m[2]||m[4]||'');const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];if(f){bUrl=await fileToDataURL(f);body=body.replace(m[0],'');}}}
+    if(!bUrl){const [m]=body.matchAll(imageRef);if(m){const ref=(m[1]||m[4]||'');const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];if(f){bUrl=await fileToDataURL(f);bannerIndex=m.index;}}}
     const banner=bUrl?`<div class="banner"><img src="${bUrl}" alt=""></div>`:`<div class="banner"><div class="banner-placeholder">No banner image</div></div>`;
     const header=`<div class="pinned-bar">${PIN_SVG}Pinned</div><div class="user-row"><div class="user-left"><div class="avatar">${avHtml(nm)}</div><div class="user-info"><div class="display-name-row"><span class="display-name">${esc(nm)}</span>${VER_SVG}</div><span class="handle">${esc(hd)}</span></div></div><div class="user-right"><button class="follow-btn">Follow</button>${MORE_SVG}</div></div>`;
     const ts=(title?`<h1 class="article-title">${esc(title)}</h1>`:'')+STATS_HTML;
@@ -727,10 +821,14 @@ async function renderXhs(){
   const coffeeFooter=isCoffee?`<footer class="coffee-footer">made with <strong>doc2social</strong></footer>`:'';
   const ticketFooter=isTicket?`<footer class="ticket-footer">made with <strong>doc2social</strong></footer></section>`:'';
   const stationeryFooter=isTea?`<footer class="letter-foot">made with <strong>doc2social</strong></footer></section>`:isWalnut?`<footer class="walnut-foot">made with <strong>doc2social</strong></footer></section>`:isRewild?`<footer class="rewild-foot">made with <strong>doc2social</strong></footer></section>`:'';
+  const html=await mdToHtml(body,false,offset,bannerIndex);
+  if(version!==renderVersion)return;
   xhsCard.innerHTML=inner+`<div class="article-body" id="xhsBody"></div>`+coffeeFooter+ticketFooter+stationeryFooter+`<div class="article-end"></div>`;
-  $('#xhsBody').innerHTML=await mdToHtml(body);
+  $('#xhsBody').innerHTML=html;
   if(isCoffee)decorateMorandiCode($('#xhsBody'));
-  requestAnimationFrame(drawCutlines);
+  await Promise.all([document.fonts.ready,...[...xhsCard.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))]);
+  if(version!==renderVersion)return;
+  drawCutlines();
 }
 [xhsName,xhsDate,xhsHandle].forEach(el=>el.addEventListener('input',render));
 singleCard.addEventListener('change',render);
@@ -742,89 +840,146 @@ $('#bannerFile').addEventListener('change',async e=>{const f=e.target.files[0];i
 
 function exportFrame(){
   const tpl=xhsTpl.value;
-  if(tpl==='胡桃木信笺')return {top:46,bottom:46,side:24,outer:'#675548',paper:'#efeee5'};
-  if(tpl==='茶笺')return {top:48,bottom:48,side:24,outer:teaTone==='kraft'?'#050505':'#050505',paper:TEA_TONES[teaTone].paper,dots:true,dotColor:teaTone==='kraft'?'rgba(73,50,36,.2)':'rgba(62,55,46,.15)'};
-  if(tpl==='渐变票据')return {top:32,bottom:32,side:20,outer:'ticket',paper:'#fffdf8'};
-  return {top:0,bottom:0,side:0,outer:'#fff',paper:'#fff'};
+  const sheet=tpl==='胡桃木信笺'||tpl==='茶笺'||tpl==='渐变票据';
+  const css=getComputedStyle(xhsCard);
+  return {
+    top:sheet?parseFloat(css.paddingTop):0,side:sheet?parseFloat(css.paddingLeft):0,
+    outer:css.backgroundColor,paper:sheet?getComputedStyle(xhsCard.firstElementChild).backgroundColor:css.backgroundColor,
+    dots:tpl==='茶笺'?13:tpl==='放生计划'?14:0
+  };
 }
-function fillExportFrame(ctx,frame,DPR){
-  const W=XW*DPR,H=XTILE*DPR,top=frame.top*DPR,bottom=frame.bottom*DPR,side=frame.side*DPR;
-  ctx.fillStyle=frame.outer==='ticket'?TICKET_WALLPAPERS[ticketWallpaper].value:frame.outer;
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=frame.paper;ctx.fillRect(side,top,W-side*2,H-top-bottom);
-  if(frame.dots){
-    ctx.fillStyle=frame.dotColor;
-    for(let y=top+7*DPR;y<H-bottom;y+=13*DPR)for(let x=side+7*DPR;x<W-side;x+=13*DPR)ctx.fillRect(x,y,1.4*DPR,1.4*DPR);
+function fillExportFrame(ctx,frame){
+  const {top,side,dots}=frame;
+  ctx.fillStyle=frame.outer;
+  ctx.fillRect(0,0,XW,XTILE);
+  ctx.fillStyle=frame.paper;ctx.fillRect(side,top,XW-side*2,XTILE-top*2);
+  if(dots){
+    ctx.fillStyle='rgba(62,55,46,.15)';
+    for(let y=top+dots/2;y<XTILE-top;y+=dots)for(let x=side+dots/2;x<XW-side;x+=dots)ctx.fillRect(x,y,1.4,1.4);
   }
 }
-function computeCuts(includeSingleCardHeight=false){
-  const frame=exportFrame(),pageHeight=XTILE-frame.top-frame.bottom;
-  const cardTop=xhsCard.getBoundingClientRect().top+window.scrollY;
-  const Y=v=>v+window.scrollY-cardTop;
-  const lines=[];let maxB=0;
-  const TEXT=/^(P|LI|BLOCKQUOTE|H1|H2|H3|H4|H5|H6)$/;
-  const hasImg=el=>el.tagName==='IMG'||el.querySelector('img');
-  const bot=el=>Y(el.getBoundingClientRect().bottom);
-  const addLines=el=>{const rg=document.createRange();rg.selectNodeContents(el);
-    for(const r of rg.getClientRects()){if(r.height<=0)continue;const t=Y(r.top),b=Y(r.bottom);lines.push({t,b});if(b>maxB)maxB=b;}};
-  const walk=el=>{if(el.classList&&el.classList.contains('cutline'))return;
-    if(hasImg(el)){const b=bot(el);if(b>maxB)maxB=b;return;}
-    if(TEXT.test(el.tagName)){addLines(el);return;}
-    if(el.children.length)[...el.children].forEach(walk);else{const b=bot(el);if(b>maxB)maxB=b;}};
-  [...xhsCard.children].forEach(walk);
-  const contentBottom=Math.round(maxB);
-  const pageBottom=includeSingleCardHeight&&xhsCard.classList.contains('single-card')?XTILE-frame.bottom:contentBottom;
-  const cuts=[frame.top];let cur=frame.top,guard=0;
-  while(cur<pageBottom-1&&guard++<600){
-    let target=cur+pageHeight;
-    if(target>=pageBottom){cuts.push(pageBottom);break;}
-    for(const ln of lines){if(ln.t+0.5<target&&target<ln.b-0.5){target=Math.floor(ln.t);break;}}
-    if(target<=cur)target=cur+pageHeight;
-    cuts.push(target);cur=target;
-  }
-  return {cuts,contentBottom:pageBottom,frame};
+
+// 只缩放预览。分页和导出始终使用同一个 598px 版心。
+const stage=$('#xhsStage');
+function fitPreview(){
+  const inset=parseFloat(getComputedStyle(stage).paddingLeft);
+  const scale=Math.min(1,(stage.clientWidth-2*inset)/XW);
+  if(scale<=0)return;
+  xhsCard.style.transform=scale<1?'scale('+scale+')':'';
+  stage.style.height=Math.ceil(xhsCard.offsetHeight*scale+2*inset)+'px';
 }
-function fitSingleCard(){
-  xhsCard.classList.remove('single-card');
-  xhsCard.style.removeProperty('height');
-  if(!singleCard.checked)return false;
-  xhsCard.classList.add('single-card');
-  const {contentBottom,frame}=computeCuts();
-  if(contentBottom<=XTILE-frame.bottom)return true;
-  xhsCard.classList.remove('single-card');
-  xhsCard.style.removeProperty('height');
-  return false;
+new ResizeObserver(fitPreview).observe($('.previewWrap'));
+
+function computePages(){
+  xhsCard.style.transform='';
+  xhsCard.classList.toggle('single-card',singleCard.checked);
+  const frame=exportFrame(),pad=parseFloat(space(24)),edge=parseFloat(space(4));
+  const inset=frame.top+pad,limit=XTILE-inset,capacity=limit-inset;
+  // 限制宽度，保持原图比例。html2canvas 不会按 object-fit 缩放。
+  for(const img of xhsCard.querySelectorAll('.article-body img')){
+    if(!img.naturalHeight)continue;
+    const border=2; // 上下或左右各 1px
+    const width=(capacity-2*edge-border)*img.naturalWidth/img.naturalHeight+border;
+    img.style.maxWidth='min(100%, '+Math.floor(width)+'px)';
+    img.style.height='auto';
+  }
+  const top=xhsCard.getBoundingClientRect().top,range=document.createRange(),boxes=[];
+  function add(r,heading=false){
+    if(r.height>0&&r.width>0)boxes.push({t:r.top-top,b:r.bottom-top,heading});
+  }
+  function walk(node){
+    if(node.nodeType===Node.TEXT_NODE){
+      if(!node.data.trim())return;
+      range.selectNodeContents(node);
+      for(const r of range.getClientRects())add(r);
+      return;
+    }
+    if(node.nodeType!==Node.ELEMENT_NODE||node.classList.contains('cutline'))return;
+    if(node.matches('img,hr,header,footer,h1,h2,h3,h4,h5,h6,pre,blockquote,tr,.morandi-code,.xhead,.pinned-bar,.user-row,.banner,.stats-row,.ticket-divider')){
+      const r=node.getBoundingClientRect();
+      if(node.tagName==='IMG'||r.height<=capacity-2*edge){add(r,/^H[1-6]$/.test(node.tagName));return;}
+    }
+    node.childNodes.forEach(walk);
+  }
+  walk(xhsCard);
+  // 一行内的加粗、链接等会产生多个重叠的矩形，只能在完整行之间分页。
+  const rows=[];
+  for(const box of boxes.sort((a,b)=>a.t-b.t)){
+    const last=rows.at(-1);
+    if(last&&box.t<last.b)last.b=Math.max(last.b,box.b);
+    else rows.push(box);
+  }
+  const pages=[];
+  let start=0,dest=0;
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i],next=rows[i+1];
+    const keepNext=row.heading&&next&&next.b-row.t<=capacity-2*edge;
+    if(row.b-row.t>capacity)throw new Error('内容超出单页高度，请缩小图片后重试。');
+    if((keepNext?next.b:row.b)-start+dest<=limit)continue;
+    const prev=rows[i-1];
+    if(!prev)throw new Error('页首内容超出单页高度。');
+    const cut=Math.round((prev.b+row.t)/2);
+    const end=Math.min(cut,Math.ceil(prev.b+edge),start+limit-dest);
+    pages.push({start,dest,end,cut});
+    start=Math.max(cut,Math.floor(row.t-edge));
+    dest=inset;
+  }
+  pages.push({start,dest,end:Math.min(xhsCard.offsetHeight-frame.top,start+limit-dest)});
+  if(pages.length>1)xhsCard.classList.remove('single-card');
+  fitPreview();
+  return {pages,frame};
 }
 function drawCutlines(){
   xhsCard.querySelectorAll('.cutline').forEach(e=>e.remove());
-  const isSingle=fitSingleCard(),{cuts}=computeCuts(true);const n=Math.max(1,cuts.length-1);
-  for(let i=1;i<cuts.length-1;i++){const d=document.createElement('div');d.className='cutline';d.style.top=cuts[i]+'px';d.innerHTML='<span>'+(i+1)+'/'+n+'</span>';xhsCard.appendChild(d);}
-  const templateName=xhsTpl.selectedOptions[0]?.textContent||xhsTpl.value;
-  setStatus(`小红书「${templateName}」：${n} 页 3:4（导出 @2x = ${XW*2}×${XTILE*2}）。${isSingle?'单卡已收束。':'蓝线=切页处。'}`);
+  const layout=computePages(),n=layout.pages.length;
+  layout.pages.forEach(({cut},i)=>{
+    if(!cut)return;
+    const d=document.createElement('div');d.className='cutline';d.style.top=(cut-xhsCard.clientTop)+'px';
+    d.innerHTML='<span>'+(i+2)+'/'+n+'</span>';xhsCard.appendChild(d);
+  });
+  const templateName=xhsTpl.selectedOptions[0].textContent;
+  setStatus(`小红书「${templateName}」：${n} 页 3:4（导出 @2x = ${XW*2}×${XTILE*2}）。${n>1?'蓝线=切页处。':''}`);
+  return layout;
 }
-$('#exportPng').addEventListener('click',async()=>{
-  setStatus('导出中…（若浏览器询问，请允许下载多个文件）');
+async function renderPage({start,end,dest},frame){
+  const DPR=2;
+  const part=await html2canvas(xhsCard,{
+    scale:DPR,backgroundColor:null,width:XW,height:end-start,y:start,useCORS:true,logging:false,
+    ignoreElements:el=>el.classList.contains('cutline'),
+    onclone:doc=>{doc.querySelector('#xhsCard').style.transform='none';}
+  });
+  const tile=document.createElement('canvas');tile.width=XW*DPR;tile.height=XTILE*DPR;
+  const ctx=tile.getContext('2d');ctx.scale(DPR,DPR);fillExportFrame(ctx,frame);
+  ctx.drawImage(part,0,dest,XW,end-start);
+  return tile.toDataURL('image/png');
+}
+$('#exportPng').addEventListener('click',async e=>{
+  const btn=e.currentTarget;btn.disabled=true;
   try{
-    xhsCard.querySelectorAll('.cutline').forEach(e=>e.remove());
-    fitSingleCard();
-    const {cuts,frame}=computeCuts(true);const DPR=2;
-    const big=await html2canvas(xhsCard,{scale:DPR,backgroundColor:'#ffffff',width:XW,windowWidth:XW,useCORS:true,logging:false});
-    const n=Math.max(1,cuts.length-1);
-    for(let i=0;i<n;i++){
-      const h=Math.max(1,(cuts[i+1]??cuts[i]+XTILE)-cuts[i]);
-      const tile=document.createElement('canvas');tile.width=XW*DPR;tile.height=XTILE*DPR;
-      const ctx=tile.getContext('2d');fillExportFrame(ctx,frame,DPR);
-      ctx.drawImage(big,0,cuts[i]*DPR,XW*DPR,h*DPR,0,frame.top*DPR,XW*DPR,h*DPR);
-      const a=document.createElement('a');a.download=`xhs-${String(i+1).padStart(2,'0')}.png`;a.href=tile.toDataURL('image/png');
+    await flushRender();
+    const {pages,frame}=drawCutlines(),version=renderVersion;
+    setStatus('导出中…（若浏览器询问，请允许下载多个文件）');
+    // 逐页渲染，长文不会超过浏览器的单张画布高度上限。
+    for(const [i,page] of pages.entries()){
+      const url=await renderPage(page,frame);
+      if(version!==renderVersion||renderTimer)throw new Error('内容已变更，请重新导出。');
+      const a=document.createElement('a');a.download=`xhs-${String(i+1).padStart(2,'0')}.png`;a.href=url;
       document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,150));
     }
-    drawCutlines();setStatus(`✅ 导出 ${n} 张 3:4 PNG（${XW*2}×${XTILE*2}）。`);
-  }catch(e){setStatus('导出失败：'+e.message);drawCutlines();}
+    setStatus(`✅ 导出 ${pages.length} 张 3:4 PNG（${XW*2}×${XTILE*2}）。`);
+  }catch(e){setStatus('导出失败：'+e.message);}finally{btn.disabled=false;}
 });
 
-let renderTimer;
-function render(){if(mode==='gzh')renderGzh();else if(mode==='xhs')renderXhs();}
-editor.addEventListener('input',()=>{clearTimeout(renderTimer);renderTimer=setTimeout(render,240);});
+let renderTimer,renderVersion=0,pendingRender;
+function render(){
+  clearTimeout(renderTimer);renderTimer=null;
+  closeImageTools();
+  const version=++renderVersion;
+  pendingRender=mode==='gzh'?renderGzh(version):mode==='xhs'?renderXhs(version):null;
+  return pendingRender;
+}
+function flushRender(){return renderTimer?render():pendingRender;}
+editor.addEventListener('input',()=>{closeImageTools();clearTimeout(renderTimer);renderTimer=setTimeout(render,240);});
 themeSel.addEventListener('change',()=>{syncCoffeeSwatches();render();});
 
 function setView(v){
@@ -833,11 +988,12 @@ function setView(v){
   $('#view-home').classList.toggle('on',home);$('#view-tool').classList.toggle('on',!home);
   if(!home){
     mode=v;
+    if(v==='gzh')setStatus('单次换行保留在段内，空行分段。点击正文图片可调整宽度。');
     document.querySelectorAll('[data-mode]').forEach(g=>g.style.display=g.dataset.mode===v?'':'none');
     gzhPreview.style.display=v==='gzh'?'':'none';$('#xhsStage').style.display=v==='xhs'?'':'none';
-    $('#prevCap').textContent=v==='gzh'?'预览：复制这块到公众号':'预览：小红书长图，自动切 3:4 多页';
+    $('#prevCap').textContent=v==='gzh'?'公众号预览 · 点击正文图片调整大小':'小红书预览 · 自动分页 · 点击正文图片调整大小';
     render();
-  }else mode='home';
+  }else{mode='home';render();}
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
