@@ -491,8 +491,8 @@ const GZH_FOOTER='<section style="background:radial-gradient(circle at center,#F
 const THEMES={
   "绿色科技":{container:{'max-width':'677px','margin':'0 auto','background':'#fff','font-family':"-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif",'color':'#374151','line-height':'1.75','letter-spacing':'.3px','padding':'0 48px','font-size':'16px'},
     rules:{'p':{'font-size':'16px','line-height':'1.9','margin':'0 0 24px','text-align':'justify','color':'#374151'},'strong':{'color':'#059669','font-weight':'700'},'mark':{'background':'linear-gradient(120deg,#FDE68A 0%,rgba(255,255,255,0) 100%)','padding':'0 4px','border-radius':'2px','font-weight':'600','color':'#111827'},'h1':{'font-size':'23px','font-weight':'900','color':'#111827','margin':'8px 0 20px','letter-spacing':'-1px'},'h2':{'font-size':'18px','font-weight':'900','color':'#111827','margin':'34px 0 18px','padding-left':'12px','border-left':'4px solid #059669','line-height':'1.3'},'h3':{'font-size':'15px','font-weight':'800','color':'#111827','margin':'26px 0 14px'},'blockquote':{'border-left':'3px solid #111','background':'#f3f3f3','margin':'24px 0','padding':'12px 16px','border-radius':'4px','color':'#374151'},'blockquote p':{'margin':'0'},'code':{'background':'rgba(5,150,105,.15)','color':'#047a53','padding':'2px 7px','border-radius':'4px','font-family':'ui-monospace,Menlo,monospace','font-size':'13px','font-weight':'600'},'pre':{'background':'#f6f7f8','border':'1px solid #e5e7eb','border-radius':'8px','padding':'16px','margin':'24px 0','line-height':'1.6','white-space':'pre-wrap','word-break':'break-word','overflow-wrap':'anywhere'},'pre code':{'background':'none','color':'#374151','padding':'0'},'img':{'display':'block','max-width':'100%','margin':'8px auto 24px','border-radius':'12px'},'ul':{'padding-left':'1.4em','margin':'0 0 24px'},'ol':{'padding-left':'1.4em','margin':'0 0 24px'},'li':{'margin':'0 0 8px','line-height':'1.9'},'a':{'color':'#059669'},'hr':{'border':'0','border-top':'1px solid #e5e7eb','margin':'32px 0'}},
-    composites:{h1:(n,t)=>`<section style="margin:36px 0 22px"><section style="display:inline-block;vertical-align:middle;text-align:center;margin-right:16px"><span style="display:block;font-size:34px;font-weight:900;color:#059669;line-height:1;letter-spacing:-2px">${n}</span><span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF;letter-spacing:3px;margin-top:3px">PART</span></section><span style="display:inline-block;vertical-align:middle;width:1px;height:40px;background:#E5E7EB;margin-right:16px"></span><span style="display:inline-block;vertical-align:middle;font-size:18px;font-weight:900;color:#111827;letter-spacing:.3px">${t}</span></section>`,
-      h2:(n,t)=>`<section style="margin:26px 0 12px"><span style="display:inline-block;vertical-align:middle;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;margin-right:10px">${n}</span><span style="display:inline-block;vertical-align:middle;font-size:15px;font-weight:800;color:#111827">${t}</span></section>`},footer:GZH_FOOTER},
+    composites:{h1:(n,t)=>`<section style="margin:0"><section style="display:inline-block;vertical-align:middle;text-align:center;margin-right:${space(12)}"><span style="display:block;font-size:34px;font-weight:900;color:#059669;line-height:1;letter-spacing:-2px">${n}</span><span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF;letter-spacing:3px;margin-top:${space(4)}">PART</span></section><span style="display:inline-block;vertical-align:middle;width:1px;height:40px;background:#E5E7EB;margin-right:${space(12)}"></span><span style="display:inline-block;vertical-align:middle;max-width:75%;font-size:18px;font-weight:900;color:#111827;letter-spacing:.3px">${t}</span></section>`,
+      h2:(n,t)=>`<section style="margin:0"><span style="display:inline-block;vertical-align:middle;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:${space(4)} ${space(8)};border-radius:12px;margin-right:${space(8)}">${n}</span><span style="display:inline-block;vertical-align:middle;max-width:84%;font-size:15px;font-weight:800;color:#111827">${t}</span></section>`},footer:GZH_FOOTER},
   "苹方周刊":{container:{'max-width':'677px','margin':'0 auto','background':'#fff','font-family':"Optima-Regular,Optima,PingFangSC-light,PingFangTC-light,'PingFang SC',Cambria,Cochin,Georgia,Times,'Times New Roman',serif",'color':'rgb(63, 63, 63)','line-height':'1.6','padding':'0 48px','font-size':'16px'},
     rules:{'p':{'box-sizing':'border-box','margin':'10px','padding':'0','font-size':'16px','font-weight':'400','text-align':'left','color':'rgb(63, 63, 63)','line-height':'1.6'},'strong':{'color':'rgb(63, 63, 63)','font-size':'16px','font-weight':'700','line-height':'1.5'},'mark':{'background':'transparent','color':'inherit','font-weight':'700','padding':'0'},'h1':{'box-sizing':'border-box','margin':'20px 10px 32px','padding':'0','font-weight':'700','color':'rgb(63, 63, 63)','line-height':'1.35','font-size':'26px'},'h2':{'box-sizing':'border-box','margin':'40px 10px 20px','padding':'0','font-weight':'700','color':'rgb(63, 63, 63)','line-height':'1.5','font-size':'19.2px'},'h3':{'box-sizing':'border-box','margin':'40px 10px 20px','padding':'0','font-weight':'700','color':'rgb(63, 63, 63)','line-height':'1.5','font-size':'19.2px'},'blockquote':{'margin':'20px 10px','padding':'0 0 0 20px','border-left':'1px solid rgba(0,0,0,.1)','color':'rgb(63, 63, 63)'},'blockquote p':{'margin':'0'},'code':{'font-size':'12.6px','opacity':'.6','background':'transparent','padding':'0','font-family':'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace'},'pre':{'margin':'20px 10px','padding':'12px','background':'#f6f6f4','color':'rgb(63, 63, 63)','line-height':'1.6','white-space':'pre-wrap','word-break':'break-word','overflow-wrap':'anywhere'},'pre code':{'opacity':'1','font-size':'13px'},'img':{'display':'block','max-width':'100%','height':'auto','margin':'20px auto','border-radius':'0'},'ul':{'margin':'20px 10px','padding-left':'20px'},'ol':{'margin':'20px 10px','padding-left':'20px'},'li':{'margin':'0 10px 10px 0','padding-left':'0','font-size':'16px','line-height':'1.5'},'a':{'color':'rgb(13, 117, 252)'},'hr':{'border-style':'solid','border-width':'1px 0 0','border-color':'rgba(0,0,0,.1)','transform-origin':'0 0','transform':'scale(1,.5)','margin':'30px 0'}},
     composites:{h2:(n,t)=>`<h2 style="box-sizing:border-box;margin:40px 10px 20px;padding:0;font-weight:bold;color:rgb(63, 63, 63);line-height:1.5;font-size:19.2px">▍${t}</h2>`,h3:(n,t)=>`<h3 style="box-sizing:border-box;margin:40px 10px 20px;padding:0;font-weight:bold;color:rgb(63, 63, 63);line-height:1.5;font-size:19.2px">▍${t}</h3>`}},
@@ -659,17 +659,38 @@ function applyTheme(root,t){root.removeAttribute('style');
   for(const[k,v] of Object.entries(t.container))root.style.setProperty(k,v);
   for(const[sel,st] of Object.entries(t.rules))root.querySelectorAll(sel).forEach(el=>{for(const[k,v] of Object.entries(st))el.style.setProperty(k,v);});}
 const space=n=>getComputedStyle(document.documentElement).getPropertyValue('--s'+n).trim();
+// 每块只在上方留一次间距，复制时保留内联数值，不依赖最外层样式或 margin 合并。
+function spaceGzhBlocks(root,tags){
+  const gutter=space(24),chapter=space(32),subhead=space(16),intro=space(12);
+  const blocks=[...root.children];
+  const heading=i=>/^H[1-6]$/.test(tags[i]);
+  blocks.forEach((el,i)=>{
+    const gap=heading(i-1)?(heading(i)?subhead:intro):tags[i]==='H1'&&i?chapter:gutter;
+    const section=document.createElement('section');
+    section.style.boxSizing='border-box';
+    section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?gutter:'0');
+    el.style.margin='0';
+    if(heading(i)){
+      el.style.padding='0';
+      el.style.lineHeight='1.4';
+    }
+    el.replaceWith(section);
+    section.append(el);
+  });
+}
+
 async function renderGzh(version){
   const t=activeGzhTheme(),html=await mdToHtml(editor.value,true);
   if(version!==renderVersion)return;
   gzhPreview.innerHTML=html;
+  // 复合标题渲染后会变成 section，先记录原始标题层级。
+  const tags=Array.from(gzhPreview.children,el=>el.tagName);
   replaceComposites(gzhPreview,t);applyTheme(gzhPreview,t);
-  // 复制时保留段落自身的行高和段距，避免依赖外层继承或相邻 margin 合并。
-  Object.assign(gzhPreview.style,{boxSizing:'border-box',padding:space(24)+' '+space(16),overflowWrap:'anywhere'});
+  Object.assign(gzhPreview.style,{boxSizing:'border-box',padding:'0',overflowWrap:'anywhere'});
   for(const el of gzhPreview.querySelectorAll('p,li')){
     const nested=el.closest('li,blockquote');
-    Object.assign(el.style,{fontSize:'16px',lineHeight:'1.75',whiteSpace:'normal',margin:'0',
-      paddingBottom:nested?(el.nextElementSibling?space(8):'0'):space(16)});
+    Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',margin:'0',
+      paddingBottom:nested&&el.nextElementSibling?space(8):'0'});
   }
   for(const img of gzhPreview.querySelectorAll('img')){
     // 块级图片自身会换行，避免和 Markdown 的 br 叠出空行。
@@ -679,13 +700,12 @@ async function renderGzh(version){
       borderRadius:space(12),margin:img.parentElement.childNodes.length===1?'0 auto':space(8)+' auto'});
   }
   if(t.footer)gzhPreview.insertAdjacentHTML('beforeend',t.footer);
-  const first=gzhPreview.firstElementChild;if(first)first.style.marginTop='0';
+  spaceGzhBlocks(gzhPreview,tags);
 }
 
 function wechatHtml(node){
   const article=document.createElement('section');
   article.style.cssText=node.style.cssText;
-  article.style.padding='0';
   article.innerHTML=node.innerHTML;
   article.querySelectorAll('img').forEach(img=>{delete img.dataset.start;delete img.dataset.end;});
   article.querySelectorAll('mark').forEach(mark=>{

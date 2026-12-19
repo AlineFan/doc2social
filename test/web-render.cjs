@@ -95,7 +95,7 @@ async function run(browser) {
   assert.ok((await page.locator('#editor').inputValue()).endsWith('![[菜单.png]]'));
   await page.click('[data-view=gzh]');
   await page.evaluate(async()=>{
-    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)';
+    editor.value='第一行\n第二行\n\n下一段 **加粗** ==高亮==\n\n![[菜单.png|120]]\n\n![说明](菜单.png)\n\n这是一个长段落，用来检查窄屏自动换行和段间距。\n\n# 提示词，侧重给目标、给示例\n\n## 写清楚目标\n\n下一段正文\n\n```\nexample\n```';
     await render();
     // Capture the actual ClipboardItem without overwriting the system clipboard.
     Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
@@ -113,18 +113,28 @@ async function run(browser) {
     const pasted=await page.evaluate(()=>{
       const target=document.createElement('div');
       target.contentEditable='true';
+      target.style.cssText='position:fixed;top:0;left:0;width:375px;background:white';
       document.body.append(target);target.focus();
       document.execCommand('insertHTML',false,window.copied);
-
+      // 微信编辑器可能丢弃最外层，检查正文块本身保留的留白。
+      target.firstElementChild.style.padding='0';
       const [first,second]=target.querySelectorAll('p'),[a,b]=target.querySelectorAll('img');
       const bold=[...second.children].find(el=>el.textContent==='加粗');
-      const result=[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,first.style.paddingBottom,
-        getComputedStyle(bold).fontWeight,a.style.width,b.style.width,b.style.borderRadius,
-        b.style.borderWidth,target.querySelector('[data-start]')===null];
+      const blocks=[...target.firstElementChild.children].slice(0,9).map(el=>el.firstElementChild||el);
+      const rects=blocks.map(el=>el.getBoundingClientRect());
+      const gap=i=>Math.round(rects[i].top-rects[i-1].bottom);
+      const result={
+        lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,rects[0].height],
+        gutters:rects.every(r=>r.left===24&&r.right===351),
+        gaps:[gap(1),gap(5),gap(6),gap(7),gap(8)],
+        styles:[getComputedStyle(bold).fontWeight,a.style.width,b.style.width,b.style.borderRadius,
+          b.style.borderWidth,target.querySelector('[data-start]')===null]
+      };
       target.remove();
       return result;
     });
-    assert.deepEqual(pasted,[1,'28px','16px','700','120px','60%','12px','1px',true],tpl);
+    assert.deepEqual(pasted,{lines:[1,'24px',48],gutters:true,gaps:[24,32,16,12,24],
+      styles:['700','120px','60%','12px','1px',true]},tpl);
   }
   assert.deepEqual(errors,[]);
   console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');
