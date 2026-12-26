@@ -29,7 +29,7 @@ async function run(browser) {
       return gaps;
     },{xhs,outline});
     const green=!xhs&&tpl==='绿色科技';
-    assert.deepEqual(gaps,[16,8,16,24,8,32,8,48,8,32,16,8,48,32,8,green?12:24,green?20:24,24,24,8,24,16,8,48],tpl+' outline');
+    assert.deepEqual(gaps,[16,8,16,24,8,32,8,48,8,32,16,8,48,32,8,green?16:24,green?16:24,24,24,8,24,16,8,48],tpl+' outline');
   }
   const headings=await page.evaluate(async()=>{
     editor.value='# 大标题\n\n## 章节\n\n### 小标题\n\n#### 小节\n\n正文';
@@ -215,11 +215,12 @@ async function run(browser) {
     await render();
     const box=document.createElement('div');
     box.innerHTML=wechatHtml(gzhPreview);
-    const [head,sub,p,q,pic,caption,next,end]=box.firstElementChild.children;
+    const blocks=[...box.firstElementChild.children],[head,sub,p,q,pic,caption,next,end]=blocks;
     return [head.textContent,sub.firstElementChild.style.fontWeight,
-      ...[sub,p,q,pic,caption].map(el=>el.style.paddingTop),next.textContent,end.textContent,box.querySelector('li').style.lineHeight];
+      ...[sub,p,q,pic,caption].map(el=>el.style.marginTop),next.textContent,end.textContent,box.querySelector('li').style.lineHeight,
+      head.style.marginTop,blocks.at(-1).style.marginBottom,blocks.at(-1).style.paddingBottom];
   });
-  assert.deepEqual(article,['01PART3. 如何治理系统','500','8px','24px','16px','20px','12px','02PART1.5 版本','副标题','1.8']);
+  assert.deepEqual(article,['01PART3. 如何治理系统','500','8px','16px','16px','16px','16px','02PART1.5 版本','副标题','1.8','0px','','']);
   assert.deepEqual(errors,[]);
   console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');
 }
