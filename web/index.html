@@ -717,8 +717,8 @@ function blockGaps(blocks,tags){
 }
 
 // 每块只在上方留一次间距，复制时保留内联数值。
-function spaceGzhBlocks(root,tags,green){
-  const gutter=space(24),blocks=[...root.children];
+function spaceGzhBlocks(root,tags,green,gutter){
+  const blocks=[...root.children];
   const gaps=blockGaps(blocks,tags);
   const picture=el=>el?.matches('p')&&el.querySelector('img:only-child')&&!el.textContent.trim();
   blocks.forEach((el,i)=>{
@@ -737,10 +737,10 @@ function spaceGzhBlocks(root,tags,green){
       if(picture(prev)&&!picture(el))gaps[i]=12;
       if(picture(el)&&tags[i-1]==='P'&&!picture(prev))gaps[i]=20;
     }
-    const gap=i?space(gaps[i]):gutter;
+    const gap=i?space(gaps[i]):space(24);
     const section=document.createElement('section');
     section.style.boxSizing='border-box';
-    section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?gutter:'0');
+    section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?space(24):'0');
     el.style.margin='0';
     if(/^H[1-6]$/.test(tags[i])){
       el.style.padding='0';
@@ -784,7 +784,8 @@ async function renderGzh(version){
     if(green&&!el.closest('blockquote'))Object.assign(el.style,{color:'#293239',lineHeight:'1.8',letterSpacing:'0.02em',textAlign:'left'});
   }
   // 将笔记中的像素宽度按模板版心换算为百分比，手机和桌面保持相同比例。
-  const contentWidth=parseFloat(gzhPreview.style.maxWidth)-2*parseFloat(space(24));
+  const gutter=green?'0px':space(24);
+  const contentWidth=parseFloat(gzhPreview.style.maxWidth)-2*parseFloat(gutter);
   const images=[...gzhPreview.querySelectorAll('img')];
   for(const img of images){
     const width=img.style.width||img.getAttribute('width')||'100%';
@@ -798,7 +799,7 @@ async function renderGzh(version){
       borderRadius:space(green?4:12),margin:img.parentElement.childNodes.length===1?'0 auto':space(8)+' auto'});
   }
   if(t.footer)gzhPreview.insertAdjacentHTML('beforeend',t.footer);
-  spaceGzhBlocks(gzhPreview,tags,green);
+  spaceGzhBlocks(gzhPreview,tags,green,gutter);
   // 微信校验器在加载超时时需要原图宽度，不能用缩放后的显示宽度代替。
   await Promise.all(images.map(async img=>{
     if(!img.complete)await img.decode().catch(()=>{});

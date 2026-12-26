@@ -147,17 +147,22 @@ async function run(browser) {
     await page.evaluate(()=>{window.copied=null;});
     await page.click('#copy');
     await page.waitForFunction(()=>window.copied);
-    const checks=await page.evaluate(()=>{
+    const inset=tpl==='绿色科技'?0:24;
+    const checks=await page.evaluate(inset=>{
       const article=document.createElement('div');
       article.innerHTML=window.copied;
       const [px,percent,auto]=article.querySelectorAll('img');
-      const refWidth=parseFloat(gzhPreview.style.maxWidth)-48;
+      const refWidth=parseFloat(gzhPreview.style.maxWidth)-2*inset;
+      for(const block of gzhPreview.children){
+        const css=getComputedStyle(block);
+        if(parseFloat(css.paddingLeft)!==inset||parseFloat(css.paddingRight)!==inset)throw Error('preview inset');
+      }
       return [!window.copied.includes('gradient('),article.firstElementChild.style.maxWidth,
         px.style.width.endsWith('%')&&Math.abs(parseFloat(px.style.width)*refWidth/100-120)<0.1,
         percent.style.width,auto.style.width,[px,percent,auto].every(img=>img.dataset.w==='300')];
-    });
+    },inset);
     assert.deepEqual(checks,[true,'100%',true,'60%','100%',true],tpl);
-    const pasted=await page.evaluate(()=>{
+    const pasted=await page.evaluate(inset=>{
       const target=document.createElement('div');
       target.contentEditable='true';
       target.style.cssText='position:fixed;top:0;left:0;width:375px;background:white';
@@ -172,17 +177,17 @@ async function run(browser) {
       const gap=i=>Math.round(rects[i].top-rects[i-1].bottom);
       const result={
         lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,Math.round(rects[0].height)],
-        gutters:rects.every(r=>r.left===24&&r.right===351),
+        gutters:rects.every(r=>r.left===inset&&r.right===375-inset),
         gaps:[gap(1),gap(5),gap(6),gap(7),gap(8),gap(9),gap(10)],
         styles:[getComputedStyle(bold).fontWeight,a.style.width.endsWith('%'),b.style.width,b.style.borderRadius,
           getComputedStyle(b).borderTopWidth,target.querySelector('[data-start]')===null]
       };
       const imgs=[...target.querySelectorAll('img')];
-      result.responsive=[375,585,677].every(width=>{
+      result.responsive=[353,375,585,677].every(width=>{
         target.style.width=width+'px';
         return target.scrollWidth<=width&&imgs.every(img=>{
           const r=img.getBoundingClientRect();
-          return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-(width-48)*parseFloat(img.style.width)/100)<1;
+          return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-(width-2*inset)*parseFloat(img.style.width)/100)<1;
         });
       });
       const title=target.querySelector('h3');
@@ -194,7 +199,7 @@ async function run(browser) {
       result.markers=[...target.querySelectorAll('h4,h5,h6')].map(el=>el.firstElementChild?.offsetWidth>0);
       target.remove();
       return result;
-    });
+    },inset);
     const {underline,chapters,markers,...body}=pasted;
     assert.deepEqual(chapters,[true,true],tpl+' chapter styles');
     assert.deepEqual(markers,[true,true,true],tpl+' small heading markers');
