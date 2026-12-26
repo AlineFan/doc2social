@@ -215,7 +215,7 @@ async function run(browser) {
     return [head.textContent,sub.firstElementChild.style.fontWeight,
       ...[sub,p,q,pic,caption].map(el=>el.style.paddingTop),next.textContent,end.textContent,box.querySelector('li').style.lineHeight];
   });
-  assert.deepEqual(article,['03如何治理系统','500','8px','24px','16px','20px','12px','021.5 版本','副标题','1.8']);
+  assert.deepEqual(article,['01PART3. 如何治理系统','500','8px','24px','16px','20px','12px','02PART1.5 版本','副标题','1.8']);
   assert.deepEqual(errors,[]);
   console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');
 }
