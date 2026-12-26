@@ -1,0 +1,13 @@
+.card-dialog{width:min(520px,94vw);max-height:90vh;margin:auto;color:var(--text);background:var(--surface);padding:24px;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 50px #0002;font-size:14px}
+.card-dialog::backdrop{background:#15140e66}
+.card-dialog h2{font-size:21px}
+.card-dialog p{line-height:1.65;color:var(--muted);margin:12px 0}
+.card-dialog label{display:block;font-weight:500;margin-top:12px;flex:1;min-width:0}
+.card-dialog :is(input:not([type=checkbox]),textarea,select){display:block;box-sizing:border-box;width:100%;margin:5px 0;padding:7px;border-radius:6px;border:1px solid var(--line);color:inherit;background:var(--bg);font:inherit}
+.card-dialog input[hidden]{display:none!important}
+.card-dialog .pair,.card-dialog footer{display:flex;gap:12px}
+.card-dialog footer{margin-top:18px;justify-content:flex-end}
+.card-dialog video{display:block;width:100%;max-height:190px;background:#15140e;border-radius:6px;margin-top:8px}
+.card-dialog fieldset{margin:14px 0;padding:12px;border-radius:10px;border:1px solid var(--line);min-width:0}
+.card-dialog legend,.card-dialog output{overflow-wrap:anywhere}
+.card-dialog button:disabled{opacity:.55;cursor:wait}

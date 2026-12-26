@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>doc2social · Obsidian 笔记渲染器</title>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="web/doc2/marked.min.js"></script>
+<script src="web/doc2/html2canvas.min.js"></script>
 <style>
   :root{
     --s4:4px;--s8:8px;--s12:12px;--s16:16px;--s24:24px;--s32:32px;--s48:48px;--s64:64px;
@@ -374,6 +374,7 @@
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="web/doc2/cards.css">
 </head>
 <body>
 
@@ -400,9 +401,9 @@
     </div>
   </div>
   <section class="block"><div class="wrap"><h2>怎么用</h2><div class="steps">
-    <div class="step"><div class="n">01</div><h3>连接 Obsidian</h3><p>把 Obsidian 笔记文件夹拖进来，或授权选择。笔记和图片一起进浏览器，全程本地、不上传。</p></div>
+    <div class="step"><div class="n">01</div><h3>连接 Obsidian</h3><p>把 Obsidian 笔记文件夹拖进来，或授权选择。笔记、图片和视频一起进浏览器，全程本地、不上传。</p></div>
     <div class="step"><div class="n">02</div><h3>选套版渲染</h3><p>公众号 5 款套版、小红书 7 款样式，边改边看。<code style="font-family:var(--mono);font-size:12px">![[图片]]</code> 按文件名自动解析内嵌。</p></div>
-    <div class="step"><div class="n">03</div><h3>复制或导出</h3><p>公众号一键复制粘贴；小红书短文可选单卡 3:4，长文自动切页并导出 PNG。</p></div>
+    <div class="step"><div class="n">03</div><h3>复制或导出</h3><p>公众号一键复制粘贴；小红书自动分页，可导出 PNG 或 Live 实况图。</p></div>
   </div></div></section>
   <section class="block"><div class="wrap">
     <div class="showcase-intro">
@@ -466,6 +467,7 @@
       <input class="field" id="xhsHandle" value="@yourid" style="width:78px;display:none" title="@handle">
       <button class="tb-btn" id="avBtn" title="上传头像">头像</button>
       <button class="tb-btn" id="bannerBtn" title="换 banner（默认文中第一张图）">banner</button>
+      <button class="tb-btn" id="liveBtn">Live 实况图</button>
       <label class="fit-toggle" title="短文完整装入一张 3:4 卡片时自动启用"><input type="checkbox" id="singleCard"><span>单卡 3:4</span></label><button class="tb-btn primary" id="exportPng">导出 3:4 PNG</button>
       <input type="file" id="avFile" accept="image/*" hidden>
       <input type="file" id="bannerFile" accept="image/*" hidden></div>
@@ -557,11 +559,11 @@ function makeCoffeeTheme(){
 function activeGzhTheme(){return themeSel.value==='莫兰迪'?makeCoffeeTheme():THEMES[themeSel.value];}
 
 function addFiles(files){
-  let imgs=0;const mds=[];const IMG=/\.(png|jpe?g|webp|gif|svg)$/i;
-  for(const {name,file} of files){if(IMG.test(name))imageIndex[norm(name.split('/').pop())]=file,imgs++;else if(/\.md$/i.test(name))mds.push({name,file});}
+  let imgs=0,videos=0;const mds=[];const IMG=/\.(png|jpe?g|webp|gif|svg)$/i;
+  for(const {name,file} of files){if(Live.isVideo(name)){Live.index(name,file);videos++;}else if(IMG.test(name))imageIndex[norm(name.split('/').pop())]=file,imgs++;else if(/\.md$/i.test(name))mds.push({name,file});}
   if(mds.length){mdpick.style.display='';mdpick.innerHTML='<option value="">选一篇 .md 载入…</option>';
     mds.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name.split('/').pop();mdpick.appendChild(o);});mdpick._files=mds;}
-  setStatus(`已索引 ${imgs} 张图片${mds.length?`、${mds.length} 篇 .md`:''}。`);render();
+  setStatus(`已索引 ${imgs} 张图片、${videos} 个视频${mds.length?`、${mds.length} 篇 .md`:''}。`);render();
 }
 ['dragenter','dragover'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();dropEl.classList.add('on');}));
 ['dragleave','drop'].forEach(e=>document.addEventListener(e,ev=>{if(e==='drop'||ev.target===dropEl)dropEl.classList.remove('on');}));
@@ -611,7 +613,12 @@ async function mdToHtml(src,breaks=false,offset=0,bannerIndex=-1){
     const size=(wiki?option:alt)?.match(sizeSuffix)?.[1];
     const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];
     const img=document.createElement('img');
-    img.src=/^(data:|https?:|file:)/i.test(ref)?ref:f?await fileToDataURL(f):IMG_PLACEHOLDER;
+    if(Live.isVideo(ref)){
+      const clip=await Live.poster(ref);
+      img.src=clip?.poster||IMG_PLACEHOLDER;
+      if(clip?.poster)img.dataset.live=clip.id;
+      else img.title='请在 Live 实况图中检查视频附件';
+    }else img.src=/^(data:|https?:|file:)/i.test(ref)?ref:f?await fileToDataURL(f):IMG_PLACEHOLDER;
     img.alt=(alt||'').replace(sizeSuffix,'');
     if(parseInt(size)>0)img.style.width=size.endsWith('%')?Math.min(100,parseInt(size))+'%':size+'px';
     img.dataset.start=offset+m.index;
@@ -870,7 +877,7 @@ async function renderXhs(version){
     const hd=xhsHandle.value.trim()||'@id';
     // banner 仅 X长文：上传优先，否则文中第一张图（从正文移除），都没有则占位框
     let bUrl=bannerUrl;
-    if(!bUrl){const [m]=body.matchAll(imageRef);if(m){const ref=(m[1]||m[4]||'');const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];if(f){bUrl=await fileToDataURL(f);bannerIndex=m.index;}}}
+    if(!bUrl){const [m]=body.matchAll(imageRef);if(m){const ref=(m[1]||m[4]||'');const f=imageIndex[norm(ref.split('/').pop().split('\\').pop())];if(f&&!Live.isVideo(ref)){bUrl=await fileToDataURL(f);bannerIndex=m.index;}}}
     const banner=bUrl?`<div class="banner"><img src="${bUrl}" alt=""></div>`:`<div class="banner"><div class="banner-placeholder">No banner image</div></div>`;
     const header=`<div class="pinned-bar">${PIN_SVG}Pinned</div><div class="user-row"><div class="user-left"><div class="avatar">${avHtml(nm)}</div><div class="user-info"><div class="display-name-row"><span class="display-name">${esc(nm)}</span>${VER_SVG}</div><span class="handle">${esc(hd)}</span></div></div><div class="user-right"><button class="follow-btn">Follow</button>${MORE_SVG}</div></div>`;
     const ts=(title?`<h1 class="article-title">${esc(title)}</h1>`:'')+STATS_HTML;
@@ -1033,6 +1040,7 @@ $('#exportPng').addEventListener('click',async e=>{
   const btn=e.currentTarget;btn.disabled=true;
   try{
     await flushRender();
+    Live.ensureReady();
     const {pages,frame}=drawCutlines(),version=renderVersion;
     setStatus('导出中…（若浏览器询问，请允许下载多个文件）');
     // 逐页渲染，长文不会超过浏览器的单张画布高度上限。
@@ -1082,5 +1090,18 @@ tgl.addEventListener('click',()=>setTheme(root.dataset.theme!=='dark'));
 editor.value=`# 一级标题\n\n正文段落。**加粗强调**、==高亮==、\`行内代码\`。\n\n> 引用金句放这里。\n\n\`\`\`\nnpm install doc2social\nconst ok = true  // 代码块示例\n\`\`\`\n\n![[示例图.png]]\n\n## 小标题\n\n- 列表项一\n- 列表项二`;
 setView('home');
 </script>
+<dialog id="liveDialog" class="card-dialog">
+  <h2>Live 实况图</h2>
+  <p>在光标处插入视频，或载入含 <code>![[演示.mov]]</code> 的笔记和附件。视频只在本机处理。PNG 和公众号使用所选起始帧。</p>
+  <input type="file" accept=".mp4,.mov,.m4v,.webm" multiple id="liveFiles" hidden>
+  <button class="tb-btn" id="addVideo">＋ 选择本地视频</button>
+  <div id="clips"></div>
+  <p>实况包解压后，用 Mac 隔空投送整个 .pvt 文件夹到 iPhone。无视频页保留 PNG。建议使用桌面 Chrome。</p>
+  <output id="liveStatus" role="status"></output>
+  <footer><button class="tb-btn" id="closeLive">完成</button><button class="tb-btn primary" id="exportLive">导出实况 ZIP</button></footer>
+</dialog>
+<script src="web/doc2/jszip.min.js"></script>
+<script src="web/doc2/pair.js"></script>
+<script src="web/doc2/live.js"></script>
 </body>
 </html>
