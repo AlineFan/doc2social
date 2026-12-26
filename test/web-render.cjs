@@ -28,7 +28,8 @@ async function run(browser) {
       editor.value=original;await render();
       return gaps;
     },{xhs,outline});
-    assert.deepEqual(gaps,[16,8,16,24,8,32,8,48,8,32,16,8,48,32,8,24,24,24,24,8,24,16,8,48],tpl+' outline');
+    const green=!xhs&&tpl==='绿色科技';
+    assert.deepEqual(gaps,[16,8,16,24,8,32,8,48,8,32,16,8,48,32,8,green?12:24,green?20:24,24,24,8,24,16,8,48],tpl+' outline');
   }
   const headings=await page.evaluate(async()=>{
     editor.value='# 大标题\n\n## 章节\n\n### 小标题\n\n#### 小节\n\n正文';
@@ -170,11 +171,11 @@ async function run(browser) {
       const rects=blocks.map(el=>el.getBoundingClientRect());
       const gap=i=>Math.round(rects[i].top-rects[i-1].bottom);
       const result={
-        lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,rects[0].height],
+        lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,Math.round(rects[0].height)],
         gutters:rects.every(r=>r.left===24&&r.right===351),
         gaps:[gap(1),gap(5),gap(6),gap(7),gap(8),gap(9),gap(10)],
         styles:[getComputedStyle(bold).fontWeight,a.style.width.endsWith('%'),b.style.width,b.style.borderRadius,
-          b.style.borderWidth,target.querySelector('[data-start]')===null]
+          getComputedStyle(b).borderTopWidth,target.querySelector('[data-start]')===null]
       };
       const imgs=[...target.querySelectorAll('img')];
       result.responsive=[375,585,677].every(width=>{
@@ -200,9 +201,21 @@ async function run(browser) {
     if(tpl==='绿色科技')assert.deepEqual(underline,['2px','rgb(5, 150, 105)',true]);
     else if(tpl==='苹方周刊')assert.deepEqual(underline,['1px','rgb(134, 134, 139)',true]);
     else assert.ok(parseFloat(underline[0])>0&&underline[2],tpl+' short underline');
-    assert.deepEqual(body,{lines:[1,'24px',48],gutters:true,gaps:[16,48,16,8,32,8,24],
-      responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
+    const green=tpl==='绿色科技';
+    assert.deepEqual(body,{lines:green?[1,'28.8px',58]:[1,'24px',48],gutters:true,gaps:[16,48,16,8,32,8,24],
+      responsive:true,styles:['700',true,'60%',green?'4px':'12px',green?'0px':'1px',true]},tpl);
   }
+  await page.selectOption('#theme','绿色科技');
+  const article=await page.evaluate(async()=>{
+    editor.value='# 3. 如何治理系统\n\n**从文字约束转向工程兜底**\n\n第一段\n\n第二段\n\n![[菜单.png]]\n\n图后说明\n\n# 1.5 版本\n\n**副标题\n\n- 列表内容';
+    await render();
+    const box=document.createElement('div');
+    box.innerHTML=wechatHtml(gzhPreview);
+    const [head,sub,p,q,pic,caption,next,end]=box.firstElementChild.children;
+    return [head.textContent,sub.firstElementChild.style.fontWeight,
+      ...[sub,p,q,pic,caption].map(el=>el.style.paddingTop),next.textContent,end.textContent,box.querySelector('li').style.lineHeight];
+  });
+  assert.deepEqual(article,['03如何治理系统','500','8px','24px','16px','20px','12px','021.5 版本','副标题','1.8']);
   assert.deepEqual(errors,[]);
   console.log('Passed 7 XHS themes, '+count+' PNG pages, 375px preview, image resizing and 5 WeChat themes.');
 }
