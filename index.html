@@ -717,7 +717,7 @@ function blockGaps(blocks,tags){
 }
 
 // 每块只在上方留一次间距，复制时保留内联数值。
-function spaceGzhBlocks(root,tags,green,gutter){
+function spaceGzhBlocks(root,tags,green){
   const blocks=[...root.children];
   const gaps=blockGaps(blocks,tags);
   const picture=el=>el?.matches('p')&&el.querySelector('img:only-child')&&!el.textContent.trim();
@@ -740,7 +740,8 @@ function spaceGzhBlocks(root,tags,green,gutter){
     const gap=i?space(gaps[i]):space(24);
     const section=document.createElement('section');
     section.style.boxSizing='border-box';
-    section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?space(24):'0');
+    section.style.paddingTop=gap;
+    if(i===blocks.length-1)section.style.paddingBottom=space(24);
     el.style.margin='0';
     if(/^H[1-6]$/.test(tags[i])){
       el.style.padding='0';
@@ -779,13 +780,12 @@ async function renderGzh(version){
   Object.assign(gzhPreview.style,{boxSizing:'border-box',padding:'0',overflowWrap:'anywhere'});
   for(const el of gzhPreview.querySelectorAll('p,li')){
     const nested=el.closest('li,blockquote');
-    Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',textWrap:'pretty',margin:'0',
+    Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',margin:'0',
       paddingBottom:nested&&el.nextElementSibling?space(8):'0'});
     if(green&&!el.closest('blockquote'))Object.assign(el.style,{color:'#293239',lineHeight:'1.8',letterSpacing:'0.02em',textAlign:'left'});
   }
   // 将笔记中的像素宽度按模板版心换算为百分比，手机和桌面保持相同比例。
-  const gutter=green?'0px':space(24);
-  const contentWidth=parseFloat(gzhPreview.style.maxWidth)-2*parseFloat(gutter);
+  const contentWidth=parseFloat(gzhPreview.style.maxWidth);
   const images=[...gzhPreview.querySelectorAll('img')];
   for(const img of images){
     const width=img.style.width||img.getAttribute('width')||'100%';
@@ -799,7 +799,7 @@ async function renderGzh(version){
       borderRadius:space(green?4:12),margin:img.parentElement.childNodes.length===1?'0 auto':space(8)+' auto'});
   }
   if(t.footer)gzhPreview.insertAdjacentHTML('beforeend',t.footer);
-  spaceGzhBlocks(gzhPreview,tags,green,gutter);
+  spaceGzhBlocks(gzhPreview,tags,green);
   // 微信校验器在加载超时时需要原图宽度，不能用缩放后的显示宽度代替。
   await Promise.all(images.map(async img=>{
     if(!img.complete)await img.decode().catch(()=>{});
@@ -811,6 +811,7 @@ function wechatHtml(node){
   const article=document.createElement('section');
   article.style.cssText=node.style.cssText;
   article.style.maxWidth='100%';
+  article.style.margin='0';
   article.style.removeProperty('font-family');
   article.innerHTML=node.innerHTML;
   article.querySelectorAll('img').forEach(img=>{delete img.dataset.start;delete img.dataset.end;});

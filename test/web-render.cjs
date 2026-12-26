@@ -147,29 +147,27 @@ async function run(browser) {
     await page.evaluate(()=>{window.copied=null;});
     await page.click('#copy');
     await page.waitForFunction(()=>window.copied);
-    const inset=tpl==='绿色科技'?0:24;
-    const checks=await page.evaluate(inset=>{
+    const checks=await page.evaluate(()=>{
       const article=document.createElement('div');
       article.innerHTML=window.copied;
       const [px,percent,auto]=article.querySelectorAll('img');
-      const refWidth=parseFloat(gzhPreview.style.maxWidth)-2*inset;
+      const refWidth=parseFloat(gzhPreview.style.maxWidth);
       for(const block of gzhPreview.children){
         const css=getComputedStyle(block);
-        if(parseFloat(css.paddingLeft)!==inset||parseFloat(css.paddingRight)!==inset)throw Error('preview inset');
+        if(parseFloat(css.paddingLeft)||parseFloat(css.paddingRight))throw Error(themeSel.value+' preview inset: '+css.padding);
       }
       return [!window.copied.includes('gradient('),article.firstElementChild.style.maxWidth,
         px.style.width.endsWith('%')&&Math.abs(parseFloat(px.style.width)*refWidth/100-120)<0.1,
         percent.style.width,auto.style.width,[px,percent,auto].every(img=>img.dataset.w==='300')];
-    },inset);
+    });
     assert.deepEqual(checks,[true,'100%',true,'60%','100%',true],tpl);
-    const pasted=await page.evaluate(inset=>{
+    const pasted=await page.evaluate(()=>{
       const target=document.createElement('div');
       target.contentEditable='true';
       target.style.cssText='position:fixed;top:0;left:0;width:375px;background:white';
       document.body.append(target);target.focus();
       document.execCommand('insertHTML',false,window.copied);
-      // 微信编辑器可能丢弃最外层，检查正文块本身保留的留白。
-      target.firstElementChild.style.padding='0';
+      // 保留剪贴板原有的外层样式，直接测量粘贴结果。
       const [first,second]=target.querySelectorAll('p'),[a,b]=target.querySelectorAll('img');
       const bold=[...second.children].find(el=>el.textContent==='加粗');
       const blocks=[...target.firstElementChild.children].slice(0,11).map(el=>el.firstElementChild||el);
@@ -177,7 +175,7 @@ async function run(browser) {
       const gap=i=>Math.round(rects[i].top-rects[i-1].bottom);
       const result={
         lines:[first.querySelectorAll('br').length,getComputedStyle(first).lineHeight,Math.round(rects[0].height)],
-        gutters:rects.every(r=>r.left===inset&&r.right===375-inset),
+        gutters:rects.every(r=>r.left===0&&r.right===375),
         gaps:[gap(1),gap(5),gap(6),gap(7),gap(8),gap(9),gap(10)],
         styles:[getComputedStyle(bold).fontWeight,a.style.width.endsWith('%'),b.style.width,b.style.borderRadius,
           getComputedStyle(b).borderTopWidth,target.querySelector('[data-start]')===null]
@@ -185,9 +183,10 @@ async function run(browser) {
       const imgs=[...target.querySelectorAll('img')];
       result.responsive=[353,375,585,677].every(width=>{
         target.style.width=width+'px';
-        return target.scrollWidth<=width&&imgs.every(img=>{
+        const paragraph=first.getBoundingClientRect();
+        return paragraph.left===0&&paragraph.width===width&&target.scrollWidth<=width&&imgs.every(img=>{
           const r=img.getBoundingClientRect();
-          return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-(width-2*inset)*parseFloat(img.style.width)/100)<1;
+          return Math.abs(r.left+r.right-width)<1&&Math.abs(r.width-width*parseFloat(img.style.width)/100)<1;
         });
       });
       const title=target.querySelector('h3');
@@ -199,7 +198,7 @@ async function run(browser) {
       result.markers=[...target.querySelectorAll('h4,h5,h6')].map(el=>el.firstElementChild?.offsetWidth>0);
       target.remove();
       return result;
-    },inset);
+    });
     const {underline,chapters,markers,...body}=pasted;
     assert.deepEqual(chapters,[true,true],tpl+' chapter styles');
     assert.deepEqual(markers,[true,true,true],tpl+' small heading markers');
