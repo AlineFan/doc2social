@@ -178,7 +178,7 @@ const Live=(()=>{
   }
   $('#liveBtn').onclick=async()=>{
     position=editor.selectionStart;
-    dialog.showModal();await flushRender();await settings();
+    dialog.showModal();await settings();
   };
   dialog.onclose=clearPlayers;
   $('#closeLive').onclick=()=>dialog.close();

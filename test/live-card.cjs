@@ -11,7 +11,10 @@ async function run(browser,dir){
   const page=await browser.newPage({viewport:{width:1120,height:840}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL(path.resolve('web/index.html')).href);
+  // The editor and export must work while the homepage gallery is still loading.
+  let pendingImage;
+  await page.route('**/xhs-showcase/morandi.png',r=>{pendingImage=r});
+  await page.goto(pathToFileURL(path.resolve('web/index.html')).href,{waitUntil:'domcontentloaded'});
   await page.click('[data-view=xhs]');
   const result=await page.evaluate(async data=>{
     const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
@@ -35,6 +38,7 @@ async function run(browser,dir){
   const pending=page.waitForEvent('download',{timeout:60000});
   await page.click('#exportLive');
   const download=await pending;
+  await pendingImage.continue();
   const mov=await page.evaluate(async data=>{
     const z=await JSZip.loadAsync(data,{base64:true});
     const names=Object.keys(z.files);

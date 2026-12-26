@@ -909,7 +909,8 @@ async function renderXhs(version){
   xhsCard.innerHTML=inner+`<div class="article-body" id="xhsBody"></div>`+coffeeFooter+ticketFooter+stationeryFooter+`<div class="article-end"></div>`;
   $('#xhsBody').innerHTML=html;
   if(isCoffee)decorateMorandiCode($('#xhsBody'));
-  await Promise.all([document.fonts.ready,...[...xhsCard.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))]);
+  // Chrome can hold fonts.ready until unrelated homepage images finish loading.
+  await Promise.all([document.fonts.status==='loading'?document.fonts.ready:null,...[...xhsCard.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))]);
   if(version!==renderVersion)return;
   drawCutlines();
 }
@@ -1028,7 +1029,7 @@ async function renderPage({start,end,dest},frame){
   const DPR=2;
   const part=await html2canvas(xhsCard,{
     scale:DPR,backgroundColor:null,width:XW,height:end-start,y:start,useCORS:true,logging:false,
-    ignoreElements:el=>el.classList.contains('cutline'),
+    ignoreElements:el=>el.id==='view-home'||el.id==='liveDialog'||el.classList.contains('cutline'),
     onclone:doc=>{doc.querySelector('#xhsCard').style.transform='none';}
   });
   const tile=document.createElement('canvas');tile.width=XW*DPR;tile.height=XTILE*DPR;
