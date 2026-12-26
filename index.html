@@ -136,15 +136,22 @@
   #xhsCard .article-body h2{margin:var(--s32) 0 var(--s12)}
   #xhsCard:is(.tpl-coffee,.tpl-ticket) .article-body h2::before{content:"";display:inline-block;width:var(--s8);height:1em;margin-right:var(--s8);vertical-align:middle;background:var(--heading-accent)}
   #xhsCard .article-body :is(h1,h2,h3,h4,h5,h6){text-wrap:balance}
-  #xhsCard .article-body h1{padding-bottom:var(--s12);border-bottom:2px solid var(--heading-accent,currentColor);margin:var(--s48) 0 var(--s16)}
+  #xhsCard .article-body h1{padding-bottom:var(--s4);border-bottom:2px solid var(--heading-accent,currentColor);margin:var(--s48) 0 var(--s12)}
   #xhsCard .article-body h3{width:fit-content;max-width:100%;padding-bottom:var(--s4);border-bottom:2px solid var(--heading-accent,currentColor);line-height:1.35}
   #xhsCard .article-body :is(h3,h4,h5,h6){margin:var(--s24) 0 var(--s8)}
   #xhsCard .article-body :is(h4,h5,h6){font-size:16px;font-weight:600;line-height:1.4}
   #xhsCard .article-body :is(h4,h5,h6)::before{content:"";display:inline-block;box-sizing:border-box;width:var(--s8);height:var(--s8);background:var(--heading-accent,currentColor);margin-right:var(--s8);vertical-align:middle}
-  #xhsCard .article-body :is(h5,h6){margin-top:var(--s16);font-size:15px}
+  #xhsCard .article-body :is(h5,h6){font-size:15px}
   #xhsCard .article-body h5::before{border:2px solid var(--heading-accent,currentColor);border-radius:50%;background:none}
   #xhsCard .article-body h6::before{width:var(--s12);height:2px}
   #xhsCard .article-body p{margin:0 0 var(--s24)}
+  #xhsCard #xhsBody > p{text-wrap:pretty}
+  #xhsCard #xhsBody > *{margin-top:var(--block-gap,0);margin-bottom:0}
+  #xhsCard #xhsBody > p > img:only-child{margin-block:0}
+  /* 顶部分隔线和线下留白合计 8px，计入标题前的间距。 */
+  #xhsCard:is(.tpl-coffee,.tpl-ticket) #xhsBody > h2:not(:first-child){
+    margin-top:calc(var(--block-gap) - var(--s8));padding-top:calc(var(--s8) - 1px)
+  }
   #xhsCard .article-body li{margin:0 0 var(--s8)}
   #xhsCard #xhsBody > :first-child{margin-top:0}
   #xhsCard .article-body img{display:block;box-sizing:border-box;width:100%;height:auto;max-width:100%;margin:var(--s16) auto;border:1px solid rgba(60,60,60,.22);border-radius:var(--s12)}
@@ -234,7 +241,7 @@
   #xhsCard.tpl-coffee .article-body{--heading-accent:var(--coffee-accent);padding:var(--s24) var(--s48) var(--s16);font-size:18px;line-height:1.58;word-break:break-word}
   #xhsCard.tpl-coffee .article-body :is(h4,h5,h6){--heading-accent:var(--coffee-ink)}
   #xhsCard.tpl-coffee .article-body h1{font-size:28px;line-height:1.15;border-bottom-width:4px}
-  #xhsCard.tpl-coffee .article-body h2{font-size:22px;line-height:1.2;padding-top:var(--s16);border-top:1px solid #dedbd1}
+  #xhsCard.tpl-coffee .article-body h2{font-size:22px;line-height:1.2;padding-top:var(--s4);border-top:1px solid #dedbd1}
   #xhsCard.tpl-coffee .article-body h3{font-size:18px;line-height:1.3;border-bottom-width:3px}
   #xhsCard.tpl-coffee .article-body strong{font-weight:800}
   #xhsCard.tpl-coffee .article-body mark{background:var(--coffee-accent);color:#111;padding:var(--s4)}
@@ -348,7 +355,7 @@
   #xhsCard.tpl-ticket .ticket-divider{height:1px;background:#d9d7cf;margin:0 0 var(--s32)}
   #xhsCard.tpl-ticket .article-body{--heading-accent:var(--ticket-wallpaper);font-size:18px;line-height:1.72;word-break:break-word}
   #xhsCard.tpl-ticket .article-body h1{font-size:28px;line-height:1.25;border-bottom-width:4px}
-  #xhsCard.tpl-ticket .article-body h2{font-size:22px;line-height:1.3;padding-top:var(--s16);border-top:1px dashed #b9b6ad}
+  #xhsCard.tpl-ticket .article-body h2{font-size:22px;line-height:1.3;padding-top:var(--s4);border-top:1px dashed #b9b6ad}
   #xhsCard.tpl-ticket .article-body h3{font-size:19px;line-height:1.35;border-bottom-width:3px}
   #xhsCard.tpl-ticket .article-body strong{font-weight:700}
   #xhsCard.tpl-ticket .article-body mark{background:transparent;color:#3d3d3a;padding:0 var(--s4);border-bottom:2px solid rgba(75,191,151,.65)}
@@ -554,7 +561,7 @@ function makeCoffeeTheme(){
   return {h3Line:'2px solid '+NOTE_INKS[coffeeColor],marker:NOTE_INKS[coffeeColor],
     edgePaddingTop:'0',edgePaddingBottom:'0',container:{'max-width':'677px','margin':'0 auto','background':'#faf7ee','font-family':"Charter,Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif",'color':'#3d3d3a','line-height':'1.7','padding':'0 28px','font-size':'16px'},
     rules:{'p':{'font-size':'16px','line-height':'1.7','margin':'0 0 20px','color':'#3d3d3a'},'strong':{'font-weight':'700','color':'#3d3d3a'},'mark':{'background':accent,'color':'#3d3d3a','padding':'1px 3px','font-weight':'700'},'h1':{'font-size':'26px','font-weight':'700','line-height':'1.2','margin':'0'},'h2':{'font-size':'20px','font-weight':'700','line-height':'1.25','margin':'32px 0 16px','padding-top':'18px','border-top':'1px solid #dedbd1','color':'#3d3d3a'},'h3':{'font-size':'17px','font-weight':'700','line-height':'1.35','margin':'24px 0 12px','color':'#3d3d3a'},'blockquote':{'border-left':'3px solid '+accent,'margin':'20px 0','padding':'4px 0 4px 14px','color':'#595954','background':'transparent'},'blockquote p':{'margin':'0'},'code':{'background':'transparent','border':'0','padding':'0','font-family':'Menlo,Monaco,Consolas,"Courier New",monospace','font-size':'12px','color':'#383a42'},'pre':{'background':'#fff','border':'0','padding':'.6em 1em 1em','margin':'0','line-height':'1.7','white-space':'pre-wrap','word-break':'break-word','overflow-wrap':'anywhere','font-family':'Menlo,Monaco,Consolas,"Courier New",monospace'},'pre code':{'background':'none','border':'0','padding':'0'},'img':{'display':'block','max-width':'100%','height':'auto','margin':'1.5em auto','border':'0','border-radius':'4px','padding':'0','background':'transparent','box-shadow':shadow+' 0 2px 4px','box-sizing':'border-box'},'ul':{'padding-left':'1.4em','margin':'0 0 20px'},'ol':{'padding-left':'1.4em','margin':'0 0 20px'},'li':{'margin':'0 0 8px','line-height':'1.7'},'a':{'color':'#193b69','text-decoration':'underline'},'hr':{'border':'0','border-top':'1px solid #dedbd1','margin':'28px 0'}},
-    composites:{h1:(n,t)=>`<section style="padding:30px 0 10px;margin:0 0 26px;box-sizing:border-box"><i style="display:inline-block;font-size:16px;line-height:1;font-weight:700;color:${NOTE_INKS[coffeeColor]};margin-right:${space(12)};vertical-align:middle">${n}</i><span style="display:inline;font-size:26px;line-height:1.2;font-weight:700;color:#3d3d3a;overflow-wrap:anywhere">${t}</span></section>`,h2:(n,t)=>`<section style="margin:32px 0 16px;box-sizing:border-box"><span style="display:inline-block;font-size:20px;line-height:1.25;font-weight:700;color:#3d3d3a;padding-bottom:${space(8)};border-bottom:3px solid ${accent}">${t}</span></section>`,pre:(n,t)=>`<section style="background:#fafafa;color:#000;display:block;margin:1.5em 0;line-height:26px;padding:0;border:1px solid rgba(0,0,0,.08);border-radius:6px;font-family:Menlo,Monaco,Consolas,'Courier New',monospace;box-shadow:rgba(140,140,160,.08) 0 1px 4px;overflow:hidden;box-sizing:border-box"><span style="display:block;padding:4px 10px;font-size:15px;line-height:1;color:#bbb;letter-spacing:2px;background-color:#f2f2f2;border-bottom:1px solid rgba(0,0,0,.04)">●</span><pre style="background:#fff;color:#000;margin:0;white-space:pre-wrap;overflow-x:auto;padding:.6em 1em 1em"><code style="white-space:pre-wrap;display:block;font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:12px;background:transparent;color:#383a42;padding:0">${t}</code></pre></section>`}};
+    composites:{h1:(n,t)=>`<section style="padding:30px 0 10px;margin:0 0 26px;box-sizing:border-box"><i style="display:inline-block;font-size:16px;line-height:1;font-weight:700;color:${NOTE_INKS[coffeeColor]};margin-right:${space(12)};vertical-align:middle">${n}</i><span style="display:inline;font-size:26px;line-height:1.2;font-weight:700;color:#3d3d3a;overflow-wrap:anywhere">${t}</span></section>`,h2:(n,t)=>`<section style="margin:32px 0 16px;box-sizing:border-box"><span style="display:inline-block;font-size:20px;line-height:1.25;font-weight:700;color:#3d3d3a;padding-bottom:0;border-bottom:3px solid ${accent}">${t}</span></section>`,pre:(n,t)=>`<section style="background:#fafafa;color:#000;display:block;margin:1.5em 0;line-height:26px;padding:0;border:1px solid rgba(0,0,0,.08);border-radius:6px;font-family:Menlo,Monaco,Consolas,'Courier New',monospace;box-shadow:rgba(140,140,160,.08) 0 1px 4px;overflow:hidden;box-sizing:border-box"><span style="display:block;padding:4px 10px;font-size:15px;line-height:1;color:#bbb;letter-spacing:2px;background-color:#f2f2f2;border-bottom:1px solid rgba(0,0,0,.04)">●</span><pre style="background:#fff;color:#000;margin:0;white-space:pre-wrap;overflow-x:auto;padding:.6em 1em 1em"><code style="white-space:pre-wrap;display:block;font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:12px;background:transparent;color:#383a42;padding:0">${t}</code></pre></section>`}};
 }
 function activeGzhTheme(){return themeSel.value==='莫兰迪'?makeCoffeeTheme():THEMES[themeSel.value];}
 
@@ -687,22 +694,39 @@ function applyTheme(root,t){root.removeAttribute('style');
   for(const[k,v] of Object.entries(t.container))root.style.setProperty(k,v);
   for(const[sel,st] of Object.entries(t.rules))root.querySelectorAll(sel).forEach(el=>{for(const[k,v] of Object.entries(st))el.style.setProperty(k,v);});}
 const space=n=>getComputedStyle(document.documentElement).getPropertyValue('--s'+n).trim();
-// 每块只在上方留一次间距，复制时保留内联数值，不依赖最外层样式或 margin 合并。
+// 按顶层 Markdown 块计算；列表和引用内部的标题不改变正文层级。
+function blockGaps(blocks,tags){
+  const paragraph=el=>el.matches('p')&&!el.querySelector('img');
+  let level=0;
+  return blocks.map((el,i)=>{
+    const next=/^H[1-6]$/.test(tags[i])?Number(tags[i][1]):0;
+    const previousTitle=/^H[1-6]$/.test(tags[i-1]);
+    if(next){
+      const parent=level;
+      level=next;
+      if(!i)return 0;
+      if(!parent)return next===1?48:32;
+      if(next<parent)return 48;
+      if(next===parent)return 32;
+      return previousTitle?16:24;
+    }
+    if(!i)return 0;
+    if(previousTitle)return 8;
+    return paragraph(el)&&paragraph(blocks[i-1])?16:24;
+  });
+}
+
+// 每块只在上方留一次间距，复制时保留内联数值。
 function spaceGzhBlocks(root,tags){
-  const gutter=space(24),chapter=space(48),sectionGap=space(32),intro=space(8);
-  const blocks=[...root.children];
-  const heading=i=>/^H[1-6]$/.test(tags[i]);
-  const paragraph=el=>el?.matches('p')&&!el.querySelector('img');
+  const gutter=space(24),blocks=[...root.children];
+  const gaps=blockGaps(blocks,tags);
   blocks.forEach((el,i)=>{
-    let gap=gutter;
-    if(i>0&&heading(i))gap=/^H[4-6]$/.test(tags[i])?gutter:heading(i-1)?sectionGap:chapter;
-    else if(heading(i-1))gap=intro;
-    else if(paragraph(el)&&paragraph(blocks[i-1]))gap=sectionGap;
+    const gap=i?space(gaps[i]):gutter;
     const section=document.createElement('section');
     section.style.boxSizing='border-box';
     section.style.padding=gap+' '+gutter+' '+(i===blocks.length-1?gutter:'0');
     el.style.margin='0';
-    if(heading(i)){
+    if(/^H[1-6]$/.test(tags[i])){
       el.style.padding='0';
       if(el.style.borderBottomWidth)el.style.paddingBottom=space(8);
       if(el.style.borderLeftWidth)el.style.paddingLeft=space(12);
@@ -738,7 +762,7 @@ async function renderGzh(version){
   Object.assign(gzhPreview.style,{boxSizing:'border-box',padding:'0',overflowWrap:'anywhere'});
   for(const el of gzhPreview.querySelectorAll('p,li')){
     const nested=el.closest('li,blockquote');
-    Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',margin:'0',
+    Object.assign(el.style,{fontSize:'16px',lineHeight:space(24),whiteSpace:'normal',textWrap:'pretty',margin:'0',
       paddingBottom:nested&&el.nextElementSibling?space(8):'0'});
   }
   // 将笔记中的像素宽度按模板版心换算为百分比，手机和桌面保持相同比例。
@@ -909,6 +933,9 @@ async function renderXhs(version){
   xhsCard.innerHTML=inner+`<div class="article-body" id="xhsBody"></div>`+coffeeFooter+ticketFooter+stationeryFooter+`<div class="article-end"></div>`;
   $('#xhsBody').innerHTML=html;
   if(isCoffee)decorateMorandiCode($('#xhsBody'));
+  const blocks=[...$('#xhsBody').children];
+  const gaps=blockGaps(blocks,blocks.map(el=>el.tagName));
+  blocks.forEach((el,i)=>{if(i)el.style.setProperty('--block-gap','var(--s'+gaps[i]+')')});
   // Chrome can hold fonts.ready until unrelated homepage images finish loading.
   await Promise.all([document.fonts.status==='loading'?document.fonts.ready:null,...[...xhsCard.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))]);
   if(version!==renderVersion)return;

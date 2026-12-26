@@ -12,6 +12,24 @@ async function run(browser) {
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve('index.html')).href);
   await page.click('[data-view=xhs]');
+  const outline=['# 章节','## 开始','正文','第二段','### 子节','内容','### 同级','内容','## 返回','正文','## 同级','#### 跳级','正文','## 返回','## 同级','![[菜单.png|100]]','说明','![[菜单.png|100]]','> 引用','### 子节','段落','##### 五级','###### 六级','段落','### 返回'];
+  async function checkGroups(xhs,tpl){
+    const gaps=await page.evaluate(async ({xhs,outline})=>{
+      const original=editor.value;
+      editor.value=outline.join('\n\n');await render();
+      const blocks=xhs?[...document.querySelectorAll('#xhsBody > *')]:[...gzhPreview.children].map(el=>el.firstElementChild);
+      const scale=xhs?xhsCard.getBoundingClientRect().width/xhsCard.offsetWidth:1;
+      const rects=blocks.slice(0,outline.length).map(el=>el.getBoundingClientRect());
+      const gaps=rects.slice(1).map((r,i)=>{
+        const css=getComputedStyle(blocks[i+1]);
+        const inset=xhs&&blocks[i+1].matches('h2')?parseFloat(css.paddingTop)+parseFloat(css.borderTopWidth):0;
+        return Math.round((r.top-rects[i].bottom)/scale+inset);
+      });
+      editor.value=original;await render();
+      return gaps;
+    },{xhs,outline});
+    assert.deepEqual(gaps,[16,8,16,24,8,32,8,48,8,32,16,8,48,32,8,24,24,24,24,8,24,16,8,48],tpl+' outline');
+  }
   const headings=await page.evaluate(async()=>{
     editor.value='# 大标题\n\n## 章节\n\n### 小标题\n\n#### 小节\n\n正文';
     await render();
@@ -62,6 +80,7 @@ async function run(browser) {
       return {decorated,clipped:clipped.length,height:img.offsetHeight,ratio:(img.offsetWidth-2)/(img.offsetHeight-2),
         valid:pages.every(p=>p.end>p.start&&p.dest+p.end-p.start<=XTILE),pages:pages.length};
     },tpl);
+    await checkGroups(true,tpl);
     assert.deepEqual(result.decorated,[true,true,true,true,true,true],tpl+' heading decorations');
     assert.equal(result.clipped,0,tpl+' clipped text or image');
     assert.ok(result.valid&&result.pages>2&&result.height<797&&Math.abs(result.ratio-.3)<.01,tpl);
@@ -123,6 +142,7 @@ async function run(browser) {
   await page.waitForFunction(()=>editor.value.includes('![说明|60%]'));
   for(const tpl of await page.locator('#theme option').allTextContents()){
     await page.selectOption('#theme',tpl);
+    await checkGroups(false,tpl);
     await page.evaluate(()=>{window.copied=null;});
     await page.click('#copy');
     await page.waitForFunction(()=>window.copied);
@@ -180,7 +200,7 @@ async function run(browser) {
     if(tpl==='绿色科技')assert.deepEqual(underline,['2px','rgb(5, 150, 105)',true]);
     else if(tpl==='苹方周刊')assert.deepEqual(underline,['1px','rgb(134, 134, 139)',true]);
     else assert.ok(parseFloat(underline[0])>0&&underline[2],tpl+' short underline');
-    assert.deepEqual(body,{lines:[1,'24px',48],gutters:true,gaps:[32,48,32,8,48,8,24],
+    assert.deepEqual(body,{lines:[1,'24px',48],gutters:true,gaps:[16,48,16,8,32,8,24],
       responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
   }
   assert.deepEqual(errors,[]);
