@@ -207,7 +207,7 @@ async function run(browser) {
     else assert.ok(parseFloat(underline[0])>0&&underline[2],tpl+' short underline');
     const green=tpl==='绿色科技';
     assert.deepEqual(body,{lines:green?[1,'28.8px',58]:[1,'24px',48],gutters:true,gaps:[16,48,16,8,32,8,24],
-      responsive:true,styles:['700',true,'60%',green?'4px':'12px',green?'0px':'1px',true]},tpl);
+      responsive:true,styles:['700',true,'60%','12px','1px',true]},tpl);
   }
   await page.selectOption('#theme','绿色科技');
   const article=await page.evaluate(async()=>{
